@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ZebraOps · 让运维成为可授权、可验证、可回放的系统</title>
+<style>
+/* finesse · register=brand · A=editorial-mono · B=display-serif-cjk · C=stripe-hero
+ * D=css-only-reveal · E=deep-ink-machined · SOUL=7 SPECTACLE=5 DENSITY=5 */
+
+:root{
+  --ink:#0A0E0D;
+  --ink-2:#0D1413;
+  --panel:#101A18;
+  --panel-2:#132120;
+  --line:rgba(255,255,255,.075);
+  --line-2:rgba(255,255,255,.14);
+  --text:#E9F1EE;
+  --text-2:#C2D2CD;
+  --muted:#84A09A;
+  --accent:#38D9A7;
+  --accent-ink:#06201A;
+  --accent-dim:rgba(56,217,167,.14);
+  --warn:#DDB268;
+  --danger:#E4756B;
+  --r:14px;
+  --max:1180px;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+  --sans:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{background:var(--ink)}
+body{
+  margin:0;color:var(--text);font-family:var(--sans);
+  font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1200px 600px at 78% -8%, rgba(56,217,167,.10), transparent 60%),
+    radial-gradient(900px 500px at 8% 12%, rgba(56,217,167,.05), transparent 55%),
+    var(--ink);
+}
+/* 极细噪点，避免大面积纯色发“空” */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.6'/></svg>");
+}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px;position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty;word-break:normal;line-break:strict}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+  background:linear-gradient(to bottom,rgba(10,14,13,.92),rgba(10,14,13,.72));
+  border-bottom:1px solid var(--line)}
+.nav-in{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.brand .mark{width:26px;height:26px;border-radius:7px;background:
+  repeating-linear-gradient(112deg,#0B1412 0 3px,var(--accent) 3px 5px);border:1px solid var(--line-2)}
+.brand .dot{color:var(--accent)}
+.brand small{font-weight:400;font-size:11px;color:var(--muted);margin-left:6px;letter-spacing:.08em}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--text-2)}
+.nav-links a:hover{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:10px;
+  font-size:14px;font-weight:600;border:1px solid var(--line-2);transition:transform .18s,background .18s,border-color .18s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn-ghost{color:var(--text)}
+
+/* ---------- hero ---------- */
+header{position:relative;padding:86px 0 64px;overflow:clip}
+.stripe-field{position:absolute;inset:-10% -5% auto auto;width:620px;height:520px;z-index:0;
+  background:repeating-linear-gradient(112deg,transparent 0 13px,rgba(56,217,167,.09) 13px 15px);
+  mask-image:radial-gradient(120% 90% at 70% 0%,#000,transparent 72%);
+  transform:rotate(-2deg)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+h1{font-size:clamp(38px,4.4vw,60px);line-height:1.2;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{margin-top:22px;font-size:16.5px;color:var(--text-2);max-width:33em;text-wrap:pretty;line-break:strict}
+.hero-cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.hero-meta{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:var(--text-2);
+  border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:999px;padding:6px 12px}
+.hero-aside{display:flex;flex-direction:column;gap:16px}
+.trace{border:1px solid var(--line-2);border-radius:12px;padding:16px 18px;background:
+  linear-gradient(180deg,rgba(56,217,167,.07),transparent 60%),rgba(8,14,13,.75);
+  font-family:var(--mono);font-size:12.5px;color:var(--text-2)}
+.trace-head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.trace-row{display:flex;gap:10px;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(255,255,255,.06)}
+.trace-row:first-of-type{border-top:0}
+.trace-row b{color:var(--accent);font-weight:500}
+.trace-row span{color:var(--muted)}
+.trace-row em{font-style:normal;color:var(--text)}
+.trace-row em.ok{color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div{background:var(--ink-2);padding:14px 16px}
+.stats b{display:block;font-size:24px;line-height:1.1;color:var(--text)}
+.stats span{font-size:12.5px;color:#9AB0AA}
+.stage{position:relative;margin-top:88px;border-radius:16px;overflow:hidden;border:1px solid var(--line-2);
+  background:var(--panel);box-shadow:0 60px 120px -60px rgba(0,0,0,.9),0 0 0 1px rgba(56,217,167,.06) inset}
+.stage-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.02)}
+.stage-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16)}
+.stage-note{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.stage-url{margin-left:10px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+.stage img{display:block;width:100%;height:auto}
+.shot img{display:block;width:100%;height:auto}
+
+
+/* ---------- sections ---------- */
+section{padding:84px 0;position:relative}
+.sec-head{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);gap:40px;align-items:end;margin-bottom:44px}
+h2{font-size:clamp(26px,2.5vw,34px);line-height:1.28}
+.sec-head p{color:var(--muted);font-size:15px;max-width:30em}
+.rule{height:1px;background:linear-gradient(to right,var(--line-2),transparent)}
+
+/* two failure modes */
+.fail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fail{background:var(--ink-2);padding:30px 32px}
+.fail .tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--danger)}
+.fail h3{font-size:19px;margin:12px 0 8px}
+.fail p{color:var(--text-2);font-size:14.5px;max-width:26em}
+.answer{margin-top:1px;background:var(--panel);padding:26px 32px;display:grid;
+  grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:start;
+  border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+.answer .mono{white-space:nowrap;padding-top:5px}
+.answer b{color:var(--accent);font-weight:650}
+
+/* capability rows */
+.caps{border-top:1px solid var(--line)}
+.cap{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:28px;padding:26px 0;border-bottom:1px solid var(--line);align-items:start}
+.cap h3{font-size:17px}
+.cap p{color:var(--text-2);font-size:14.5px;max-width:44em}
+.cap .ev{font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#95AAA4}
+.cap .ev i{font-style:normal;color:var(--accent)}
+.cap:hover{background:linear-gradient(to right,rgba(56,217,167,.045),transparent 65%)}
+
+/* screens */
+.shot-caption{margin-top:16px;font-size:13.5px;color:var(--muted)}
+.screens figure{margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.screens img{display:block;width:100%;height:auto}
+.screens figcaption{padding:12px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:12px}
+.screens .stack{display:grid;gap:18px}
+
+/* architecture */
+.arch{border:1px solid var(--line);border-radius:var(--r);background:
+  linear-gradient(180deg,rgba(56,217,167,.04),transparent 40%),var(--ink-2);padding:34px 30px}
+.tier{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tier + .tier{margin-top:26px;position:relative}
+.tier + .tier::before{content:"";position:absolute;top:-26px;left:50%;width:1px;height:26px;background:var(--line-2)}
+.node{border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;background:rgba(255,255,255,.02);
+  font-size:13.5px;color:var(--text-2);white-space:nowrap}
+.node b{color:var(--text);font-weight:600}
+.node.hot{border-color:rgba(56,217,167,.45);background:var(--accent-dim);color:var(--text)}
+.arch-note{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;
+  font-size:13px;color:var(--muted)}
+.arch-note span b{color:var(--text-2);font-weight:600}
+
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.step{border:1px solid var(--line);border-radius:12px;padding:20px 18px;background:var(--ink-2);position:relative}
+.step .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.12em}
+.step h3{font-size:15px;margin:10px 0 6px}
+.step p{font-size:13.5px;color:var(--muted)}
+.step::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--line-2);font-size:14px}
+.step:last-child::after{content:""}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{border:1px solid rgba(255,255,255,.11);border-radius:var(--r);padding:26px 26px 22px;background:
+  linear-gradient(180deg,rgba(255,255,255,.025),transparent 55%),var(--ink-2)}
+.card h3{font-size:17px;display:flex;align-items:center;gap:10px}
+.card h3 .k{font-family:var(--mono);font-size:10.5px;color:var(--accent);border:1px solid rgba(56,217,167,.35);
+  border-radius:5px;padding:2px 6px;letter-spacing:.08em}
+.card p{margin-top:10px;color:var(--text-2);font-size:14.5px}
+.card ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.card li{margin:4px 0}
+
+/* engage */
+.engage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.eng{border-top:1px solid var(--line-2);padding-top:18px}
+.eng .n{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em}
+.eng h3{font-size:16px;margin:8px 0 6px}
+.eng p{font-size:14px;color:var(--text-2)}
+.eng small{display:block;margin-top:10px;color:var(--muted);font-size:12.5px}
+
+/* cta */
+.cta-band{border:1px solid var(--line-2);border-radius:18px;padding:44px 44px;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,rgba(56,217,167,.14),rgba(16,26,24,.9) 45%),var(--panel)}
+.cta-band::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(112deg,transparent 0 22px,rgba(56,217,167,.07) 22px 24px);
+  mask-image:radial-gradient(80% 120% at 100% 50%,#000,transparent 70%);pointer-events:none}
+.cta-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:center;position:relative;z-index:1}
+.cta-band h2{font-size:clamp(24px,2.4vw,32px)}
+.cta-band p{margin-top:12px;color:var(--text-2);font-size:15px}
+.contact{display:flex;flex-direction:column;gap:10px;font-family:var(--mono);font-size:13px;color:var(--text-2)}
+.contact a:not(.btn){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.contact a.btn{color:var(--accent-ink)}
+.contact .lbl{font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:.04em}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:34px 0 46px;margin-top:20px;color:var(--muted);font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot .links{display:flex;gap:20px}
+
+@media (prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media (max-width:1000px){
+  .hero-grid,.sec-head,.fail-grid,.screens,.svc,.engage,.loop{grid-template-columns:1fr}
+  .stage{margin-top:26px}
+  .cap{grid-template-columns:1fr;gap:10px}
+  .cta-in{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .step::after{content:""}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="mark"></span>
+      <span>ZEBRA<span class="dot">·</span>AIOPS</span>
+      <small>斑马智能运维平台</small>
+    </a>
+    <div class="nav-links">
+      <a href="#problem">为什么</a>
+      <a href="#capability">能力</a>
+      <a href="#screen">界面</a>
+      <a href="#arch">架构</a>
+      <a href="#service">服务</a>
+    </div>
+    <a class="btn btn-primary" href="#contact">预约演示</a>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="stripe-field"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="mono">内部已跑通的私有化运维平台 · v1.0</div>
+      <h1 style="margin-top:18px">让运维成为<br><em>可授权、可验证</em><br>可回放的系统</h1>
+      <p class="hero-sub">
+        权限、发布、基础设施、知识库与 AI 助手放在同一个入口。模型只能通过登记过的工具动手，
+        每个写操作都要人批准，执行后自动验证并可回滚。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contact">预约一次技术对接</a>
+        <a class="btn btn-ghost" href="#arch">看它怎么工作</a>
+      </div>
+    </div>
+    <div class="hero-aside">
+      <div class="trace">
+        <div class="trace-head">一次写操作留下的痕迹</div>
+        <div class="trace-row"><b>cicd_deploys.create</b></div>
+        <div class="trace-row"><span>发起</span><em>admin</em><span>审批</span><em>张工 · 32s</em></div>
+        <div class="trace-row"><span>执行</span><em>1m12s</em><span>验证</span><em class="ok">3/3 通过</em></div>
+        <div class="trace-row"><span>快照</span><em>snapshot#4812</em><span>可回滚</span><em class="ok">是</em></div>
+      </div>
+      <div class="stats">
+        <div><b>253</b><span>接口登记</span></div>
+        <div><b>237</b><span>可调用动作</span></div>
+        <div><b>42</b><span>工具</span></div>
+        <div><b>36</b><span>高危动作（不暴露）</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stage reveal">
+      <div class="stage-bar"><i></i><i></i><i></i><span class="stage-url">zebraops.local/publish/tasks</span></div>
+      <img src="assets/stage-tasks.png" alt="发布任务列表：状态、失败原因、操作人、开始与结束时间">
+      <span class="stage-note">截图为演示数据</span>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>运维 AI 的两种失败</h2>
+      <p>这两种都很常见，而且都不是模型不够聪明。问题在于「谁允许它动手」和「动手之后凭什么信」。</p>
+    </div>
+    <div class="fail-grid">
+      <div class="fail">
+        <div class="tag">失败一</div>
+        <h3>给模型一个超管账号</h3>
+        <p>它做对了没人知道，做错了没人拦得住。日志里只有一句「已执行」，查不到是谁批的、改了什么、能不能退回去。</p>
+      </div>
+      <div class="fail">
+        <div class="tag">失败二</div>
+        <h3>只做只读问答</h3>
+        <p>读日志、答问题，有用但有限。真正耗人的是改配置、重启服务、回滚版本，这些它一概不碰。</p>
+      </div>
+    </div>
+    <div class="answer">
+      <span class="mono">ZebraOps 的做法</span>
+      <p>把每个动作登记成<b>工具</b>，按风险分级；写操作先 <b>dry-run 预览</b>，再由<b>人批准</b>，执行后自动 <b>Verify</b>，<b>可回滚</b>。授权用发起人的权限，模型永远不会比操作它的人权限更大。</p>
+    </div>
+  </div>
+</section>
+
+<section id="capability">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>六块能力，一个入口</h2>
+      <p>不是六个产品拼在一起：权限是底座，网关是唯一入口，AI 层只在这两层之上做加法。</p>
+    </div>
+    <div class="caps">
+
+      <div class="cap">
+        <h3>统一权限</h3>
+        <p>组织、岗位、角色、菜单、功能点，权限单位是「方法 + 接口」而不是名字。项目级与知识库集合级的数据权限单独收窄。</p>
+        <div class="ev">功能点按 <i>method + uri</i> 授权<br>授权缓存可主动失效</div>
+      </div>
+
+      <div class="cap">
+        <h3>发布中心</h3>
+        <p>仓库到应用、模板、环境、发布任务的完整链路。提交前把阻断项与警告分开；发布前存快照，发布后给出内容级差异；失败按镜像 tag 回滚；生产环境走审批闸门。</p>
+        <div class="ev">发布前 <i>DryRun</i> 预览<br>同应用同环境互斥 · 僵死任务回收</div>
+      </div>
+
+      <div class="cap">
+        <h3>基础设施</h3>
+        <p>K8s 集群与工作负载、Linux 节点、容器终端、镜像仓库、多平台 Git 站点。高危动作（终端、启停、批量命令）事前鉴权并留审计。</p>
+        <div class="ev">工作负载 / 节点 / 事件一屏<br>容器内终端与文件传输</div>
+      </div>
+
+      <div class="cap">
+        <h3>知识库</h3>
+        <p>文档入库后按结构切片，向量与关键词两路检索融合再重排，答案带出处。文档有版本，可回滚；改分块参数会真的重切。</p>
+        <div class="ev">混合检索 + <i>rerank</i><br>版本快照 · 差评回流评测集</div>
+      </div>
+
+      <div class="cap">
+        <h3>AI 工具面</h3>
+        <p>平台接口自动抽成工具与动作，按读、写、高危三级分级。高危动作永不暴露给模型；写动作必须携带审批单才能执行。</p>
+        <div class="ev"><i>237</i> 个动作 / <i>42</i> 个工具<br>工具名录可审计 · 规则覆盖可校验</div>
+      </div>
+
+      <div class="cap">
+        <h3>平台治理</h3>
+        <p>请求级访问日志与业务动作审计两条线：读请求留 30 天、写请求留 180 天，过期先归档再删。事件中心与审批中心记录每一次状态迁移。</p>
+        <div class="ev">写操作留 <i>180</i> 天<br>事件状态机 · 审批超时自动回收</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="screen">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>它是长这样的</h2>
+      <p>下面三张是真实界面截图，跑在一套可一键启动的演示环境里（容器化，无外部依赖）。</p>
+    </div>
+    <div class="stage reveal" style="margin-top:0">
+      <div class="stage-bar"><i></i><i></i><i></i><span class="stage-url">zebraops.local/agent/console</span><span class="stage-note">界面截图取自演示环境</span></div>
+      <img src="assets/stage-console.png" alt="事件中心：待审批写操作、未关闭事件、工具调用统计与审计流">
+    </div>
+    <p class="shot-caption">事件中心：待审批、未关闭事件、未验证写操作、工具调用总数，下面是对应的审计流。写操作没有审批人就不会入库。</p>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>架构：一个入口，五个服务</h2>
+      <p>网关是唯一入口，负责鉴权与动态路由；AI 层与页面平级接入，不绕过网关。</p>
+    </div>
+    <div class="arch">
+      <div class="tier"><span class="node">浏览器 / 移动端</span></div>
+      <div class="tier"><span class="node"><b>前端</b> 管理台</span></div>
+      <div class="tier"><span class="node hot"><b>网关</b> JWT · 动态路由 · 访问日志</span></div>
+      <div class="tier">
+        <span class="node"><b>权限</b> RBAC</span>
+        <span class="node"><b>发布</b> CICD</span>
+        <span class="node"><b>知识库</b> RAG</span>
+        <span class="node"><b>AI 控制面</b> 事件 / 审批 / 审计</span>
+        <span class="node"><b>助手</b> 小马</span>
+      </div>
+      <div class="tier">
+        <span class="node">PostgreSQL + 向量</span>
+        <span class="node">Redis 队列</span>
+        <span class="node">K8s / Jenkins / 镜像仓库 / Git</span>
+      </div>
+      <div class="arch-note">
+        <span><b>接入方式</b> 全私有化，无外网依赖；模型可接公有云 API 或本地部署</span>
+        <span><b>可替换</b> 网关、权限、发布、知识库都是独立服务，可按需裁剪</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>写操作的闭环</h2>
+      <p>一个动作从「想做」到「确认做成」，五步都必须留下痕迹。少一步，这套东西就不敢交给值班的人用。</p>
+    </div>
+    <div class="loop">
+      <div class="step"><div class="n">STEP 1</div><h3>Dry-run 预览</h3><p>先算出会改哪些资源，不动集群。</p></div>
+      <div class="step"><div class="n">STEP 2</div><h3>人工审批</h3><p>谁批的、什么时候批的进审计。</p></div>
+      <div class="step"><div class="n">STEP 3</div><h3>执行</h3><p>用发起人的权限执行，超时即失败。</p></div>
+      <div class="step"><div class="n">STEP 4</div><h3>自动 Verify</h3><p>回查真实状态，不是「接口 200」。</p></div>
+      <div class="step"><div class="n">STEP 5</div><h3>可回滚</h3><p>按执行前快照回退，同样要留痕。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="service">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>我们能提供什么</h2>
+      <p>平台是底座，真正交付的是「把你们的运维流程搬进来」。可以整套私有化部署，也可以只做其中一段。</p>
+    </div>
+    <div class="svc">
+      <div class="card">
+        <h3>私有化部署 <span class="k">DEPLOY</span></h3>
+        <p>内网单机到多节点集群，全容器化，无外网依赖；模型可选公有云 API 或本地推理。</p>
+        <ul><li>环境评估与容量建议</li><li>一键起栈、备份与恢复演练</li><li>账号、权限、审批人的初始配置</li></ul>
+      </div>
+      <div class="card">
+        <h3>定制开发 <span class="k">BUILD</span></h3>
+        <p>把你们特有的资源类型、发布流程、审批规则做进平台，而不是让流程迁就工具。</p>
+        <ul><li>接入现有 CI/CD、K8s、镜像仓库、Git 平台</li><li>新增资源与动作，纳入工具面与权限体系</li><li>对接内部工单、IM、告警</li></ul>
+      </div>
+      <div class="card">
+        <h3>知识库落地 <span class="k">KNOWLEDGE</span></h3>
+        <p>把 SOP、故障复盘、值班手册变成可检索、带出处、可回溯版本的问答。</p>
+        <ul><li>语料清洗与切片策略调优</li><li>检索效果评测与阈值标定</li><li>与现有文档系统的同步</li></ul>
+      </div>
+      <div class="card">
+        <h3>陪跑与培训 <span class="k">ENABLE</span></h3>
+        <p>从一条真实发布链路开始，把值班同学带会，而不是交一份文档就结束。</p>
+        <ul><li>首条发布链路上线陪跑</li><li>审批人、运维、研发三类角色培训</li><li>运行三个月后的复盘与调优</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="engage">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>怎么开始合作</h2>
+      <p>先判断值不值得做，再谈方案和价格。我们不做「先签合同再摸底」。</p>
+    </div>
+    <div class="engage">
+      <div class="eng">
+        <div class="n">STEP 1 · 60 分钟</div>
+        <h3>技术对接</h3>
+        <p>看你们现在的发布链路、集群规模、值班流程，判断哪一段最值得先做。</p>
+        <small>产出：一页现状与切入点建议，不收费</small>
+      </div>
+      <div class="eng">
+        <div class="n">STEP 2 · 1 到 2 周</div>
+        <h3>方案与报价</h3>
+        <p>给出范围、里程碑、验收标准与人力投入，按阶段报价。</p>
+        <small>产出：可执行的范围说明书，含不做的事</small>
+      </div>
+      <div class="eng">
+        <div class="n">STEP 3 · 分阶段</div>
+        <h3>交付与陪跑</h3>
+        <p>每阶段都有可验证的验收点，跑通一条链路再进下一条。</p>
+        <small>产出：可运行的平台 + 交接文档</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="cta-band">
+      <div class="cta-in">
+        <div>
+          <h2>想看看它在你们环境里跑起来的样子？</h2>
+          <p>我们可以先用一套演示环境，把你们的一条真实发布链路走一遍，再决定要不要往下做。</p>
+        </div>
+        <div class="contact">
+          <a class="btn btn-primary" href="mailto:hello@zebraops.dev?subject=ZebraOps%20%E6%8A%80%E6%9C%AF%E5%AF%B9%E6%8E%A5">邮件预约技术对接</a>
+          <span><span class="lbl">邮箱</span> <a href="mailto:hello@zebraops.dev">hello@zebraops.dev</a></span>
+          <span><span class="lbl">微信</span> zebraops（备注「运维平台」）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 ZebraOps · 斑马智能运维平台</span>
+    <span class="links">
+      <a href="#capability">能力</a>
+      <a href="#arch">架构</a>
+      <a href="#service">服务</a>
+      <span>界面截图取自演示环境</span>
+    </span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(el => el.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  els.forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>

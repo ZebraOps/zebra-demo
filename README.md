@@ -105,6 +105,17 @@ docker compose -p zebrademo -f demo/docker-compose.demo.yml down -v
 细节都在 [`demo/README.md`](demo/README.md)：端口表、演示数据是什么、没有模型 key 怎么跑、改前端怎么重新出包。
 做过什么、踩过哪些坑，在 [`demo/MAKING-OF.md`](demo/MAKING-OF.md)；验收输出与页面截图在 `evidence/`。
 
+## 官网（静态页）
+
+`site/index.html` 是这个项目的对外介绍页：一块页面讲清「它解决什么问题、凭什么可信、能提供什么服务」，
+末尾是商业合作入口。单文件、无构建、无外部依赖，截图取自演示环境。
+
+```bash
+python -m http.server 8090 --directory site   # 本地看：http://127.0.0.1:8090
+```
+
+设计与内容说明（信息架构、文案原则、待定项）见 [`site/DESIGN.md`](site/DESIGN.md)。
+
 ## 仓库地图
 
 | 仓库 | 本地路径 | 职责 |
