@@ -106,3 +106,16 @@
 1. 后台主题是**全站切换**还是先做「深色黑白 + 浅色纸白」两套并存？（改全站涉及 antd token 与 300+ 页面的表格/图表配色，工作量差别很大）
 2. 图表（recharts / 拓扑图）在纯灰阶下怎么表达多条序列：靠明度阶梯（推荐）还是允许图表里用低饱和语义色？
 3. logo 是否重做：现在是青绿条纹方块，改成黑白条纹后，是否需要同时出一个单色反白版（用于深底）与描边版（用于印刷）？
+
+## 后台 token 映射（与官网同源）
+
+官网这套词表已经落到管理后台（`zebra-ops/zebra-admin`）：
+
+| 官网 | 后台 |
+|---|---|
+| 墨 `#0B0B0C` | `ACCENT_LIGHT = #0F0F10`（`src/store/theme.ts`） |
+| 纸 `#F3F3F0` | `ACCENT_DARK = #F2F2EF` |
+| 强调靠反白 | `--zb-accent` / `--zb-on-accent` 成对翻转 |
+| 状态色 <5% 面积 | `--zb-success/warning/danger/info` 全部降饱和 |
+
+细节与踩坑见 `ZebraAdmin/docs/THEME-INK.md`。
