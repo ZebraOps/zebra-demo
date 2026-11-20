@@ -8,21 +8,22 @@
  * D=css-only-reveal · E=deep-ink-machined · SOUL=7 SPECTACLE=5 DENSITY=5 */
 
 :root{
-  --ink:#0A0E0D;
-  --ink-2:#0D1413;
-  --panel:#101A18;
-  --panel-2:#132120;
-  --line:rgba(255,255,255,.075);
-  --line-2:rgba(255,255,255,.14);
-  --text:#F3F3F0;
-  --text-2:#C6C6C1;
-  --muted:#8A8A85;
+  /* 官方四色：黑 #0A0A0A · 白 #FFFFFF · 灰 #777777 · 深灰 #202020 */
+  --ink:#0A0A0A;
+  --ink-2:#111111;
+  --panel:#202020;
+  --panel-2:#2A2A2A;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.18);
+  --text:#FFFFFF;
+  --text-2:#D4D4D4;
+  --muted:#999999;
   /* 黑白分明：强调只靠「白 / 黑 / 重量」，不用色相 */
-  --accent:#F2F2EF;
-  --accent-ink:#0B0B0C;
+  --accent:#FFFFFF;
+  --accent-ink:#0A0A0A;
   --accent-dim:rgba(255,255,255,.07);
-  --warn:#DDB268;
-  --danger:#E4756B;
+  --warn:#C2A56D;
+  --danger:#C8827B;
   --r:14px;
   --max:1180px;
   --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
@@ -57,7 +58,7 @@ nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
 .nav-in{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:32px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
 .brand .mark{width:26px;height:26px;border-radius:7px;background:
-  repeating-linear-gradient(112deg,#0B0B0C 0 3px,#F2F2EF 3px 5px);border:1px solid var(--line-2)}
+  repeating-linear-gradient(112deg,#0A0A0A 0 3px,#FFFFFF 3px 5px);border:1px solid var(--line-2)}
 .brand .dot{color:var(--accent)}
 .brand small{font-weight:400;font-size:11px;color:var(--muted);margin-left:6px;letter-spacing:.08em}
 .nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--text-2)}
@@ -111,8 +112,8 @@ h1 em{font-style:normal;color:#FFF;box-shadow:inset 0 -.09em 0 rgba(255,255,255,
 
 .motto-band{display:grid;grid-template-columns:1fr 1fr;margin-top:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .motto-half{padding:56px 40px;display:flex;flex-direction:column;gap:10px}
-.motto-half.dark{background:#0B0B0C;color:#F4F4F1}
-.motto-half.light{background:#F2F2EF;color:#0B0B0C;align-items:flex-end;text-align:right}
+.motto-half.dark{background:#0A0A0A;color:#FFFFFF}
+.motto-half.light{background:#FFFFFF;color:#0A0A0A;align-items:flex-end;text-align:right}
 .motto-cn{font-size:clamp(30px,3.4vw,46px);font-weight:700;letter-spacing:.04em;line-height:1.1}
 .motto-cn .punct{opacity:.35}
 .motto-en{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.62}

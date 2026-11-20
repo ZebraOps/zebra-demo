@@ -13,12 +13,14 @@
 
 ## 1. 色板
 
-界面只允许三组色：**墨（黑）· 纸（白）· 灰阶**。没有强调色。
+界面只允许四色：**黑 `#0A0A0A` · 白 `#FFFFFF` · 灰 `#777777` · 深灰 `#202020`**（官方色板，其余层级由明度与透明度派生）。
 
 | 角色 | 值 | 用法 |
 |---|---|---|
-| 墨 | `#0B0B0C` | 深色底；正文色（浅底上） |
-| 纸 | `#F3F3F0` | 浅色底；深色底上的正文 |
+| 黑 | `#0A0A0A` | 主视觉、深色底、浅底上的正文；主按钮底 |
+| 白 | `#FFFFFF` | 内容空间（浅底/卡片）、深色底上的正文与强调 |
+| 灰 | `#777777` | 层次、辅助信息、界面细节（深色下同层级提亮到 `#999999`） |
+| 深灰 | `#202020` | 产品展示、数据面板、卡片底 |
 | 面板 | `#161617` / `#121213` | 卡片、次级块 |
 | 描边 | `rgba(255,255,255,.10)` / `.20` | 1px 实线，唯一分隔手段 |
 | 灰阶 | `#D9D9D4` / `#C6C6C1` / `#8A8A85` | 正文 / 次级 / 辅助 |
@@ -78,17 +80,17 @@
 
 ```css
 /* 深色（默认） */
---zb-bg:            #0B0B0C;
+--zb-bg:            #0A0A0A;
 --zb-surface:       #161617;
 --zb-surface-2:     #1B1B1C;
 --zb-border:        rgba(255,255,255,.10);
 --zb-border-strong: rgba(255,255,255,.20);
---zb-text:          #F3F3F0;
+--zb-text:          #FFFFFF;
 --zb-text-2:        #C6C6C1;
 --zb-muted:         #8A8A85;
---zb-primary:       #F3F3F0;   /* 主按钮 = 白底黑字 */
---zb-primary-text:  #0B0B0C;
---zb-accent:        #F3F3F0;   /* 没有彩色强调，靠反白 */
+--zb-primary:       #FFFFFF;   /* 主按钮 = 白底黑字 */
+--zb-primary-text:  #0A0A0A;
+--zb-accent:        #FFFFFF;   /* 默认没有彩色强调，靠反白 */
 
 /* 浅色 */
 --zb-bg:            #F7F7F4;
@@ -113,8 +115,8 @@
 
 | 官网 | 后台 |
 |---|---|
-| 墨 `#0B0B0C` | `ACCENT_LIGHT = #0F0F10`（`src/store/theme.ts`） |
-| 纸 `#F3F3F0` | `ACCENT_DARK = #F2F2EF` |
+| 黑 `#0A0A0A` | `ACCENT_LIGHT = #0A0A0A`（`src/store/theme.ts`） |
+| 白 `#FFFFFF` | `ACCENT_DARK = #FFFFFF` |
 | 强调靠反白 | `--zb-accent` / `--zb-on-accent` 成对翻转 |
 | 状态色 <5% 面积 | `--zb-success/warning/danger/info` 全部降饱和 |
 
