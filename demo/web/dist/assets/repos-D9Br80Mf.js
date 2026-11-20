@@ -1,0 +1,1 @@
+import{h as t}from"./index-4lFsMJw2.js";const c=e=>t.get("/cicd/api/repos",e),a=()=>t.get("/cicd/api/repos/departments"),o=e=>t.post("/cicd/api/repos",e),i=(e,p)=>t.put(`/cicd/api/repos/${e}`,p),d=e=>t.get(`/cicd/api/repos/${e}/detail`),r=e=>t.delete(`/cicd/api/repos/${e}`),n=e=>t.get(`/cicd/api/repos/${e}/templates`);export{d as a,n as b,o as c,r as d,c as e,a as f,i as u};

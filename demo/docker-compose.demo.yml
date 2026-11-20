@@ -1,0 +1,391 @@
+# =====================================================================
+# ZebraOps 演示栈（一条命令起全套）
+#
+#   docker compose -p zebrademo -f demo/docker-compose.demo.yml up -d --build
+#
+# 目录约定（可用环境变量覆盖，写进 .env 即可）：
+#   ZEBRA_SRC_ROOT   = ../..           五个源码仓库所在目录（ZebraGateway/CICD/RBAC/RAG）
+#   ZEBRA_AGENT_ROOT = ../../../ZebraAgent   ZebraAgent 仓库（agent_api / 小马 / 桩 / db）
+#
+# 设计约束（务必保持）：
+#   * 独立 project / 容器名(demo-*) / 网络 / 卷，端口全部用 5xxx，
+#     绝不占用开发栈的 4121-4126 / 15432 / 9080 / 5000 / 18080。
+#   * 所有口令、JWT secret、内部令牌都是**演示专用假值**，仅用于本地演示。
+#   * 模型走容器里的桩服务（demo-stub:5199），不需要任何 API key。
+# =====================================================================
+name: zebrademo
+
+x-pg: &pg-env
+  PG_USER: demo
+  PG_PASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+
+x-demo-env: &demo-env
+  TZ: Asia/Shanghai
+  NO_PROXY: 127.0.0.1,localhost,stub,rbac,gateway,cicd,rag,agent-api,xiaoma,postgres,redis
+  no_proxy: 127.0.0.1,localhost,stub,rbac,gateway,cicd,rag,agent-api,xiaoma,postgres,redis
+
+services:
+  # ---------------------------------------------------------------- 数据层
+  postgres:
+    image: docker.m.daocloud.io/pgvector/pgvector:pg16
+    container_name: demo-postgres
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - demo-pgdata:/var/lib/postgresql/data
+      # 首次启动建四个库 + vector / uuid-ossp 扩展
+      - ${ZEBRA_AGENT_ROOT:-../../../ZebraAgent}/deploy/initdb/01-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [demo-net]
+
+  redis:
+    image: docker.m.daocloud.io/library/redis:7-alpine
+    container_name: demo-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${DEMO_REDIS_PASSWORD:-demo-redis-pass-local-only}"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    volumes:
+      - demo-redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $${DEMO_REDIS_PASSWORD} ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      DEMO_REDIS_PASSWORD: ${DEMO_REDIS_PASSWORD:-demo-redis-pass-local-only}
+    networks: [demo-net]
+
+  # ------------------------------------------------------------ 桩模型 5199
+  # 小马 / 知识库在没有任何模型 key 的情况下也能跑：所有 /v1/* 请求都路由到这里。
+  stub:
+    build:
+      context: .
+      dockerfile: Dockerfile.stub
+      additional_contexts:
+        src: ${ZEBRA_AGENT_ROOT:-../../../ZebraAgent}
+    image: demo-stub:local
+    container_name: demo-stub
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      STUB_PORT: "5199"
+    ports:
+      - "127.0.0.1:5199:5199"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',5199),3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [demo-net]
+
+  # ------------------------------------------------------------- 网关 5121
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+      additional_contexts:
+        src: ${ZEBRA_SRC_ROOT:-../..}/ZebraGateway
+      args:
+        # 演示优先可用性：golang:1.24 这个 tag 在本机镜像源上拉取极慢（>20 分钟），
+        # 改用同源已就绪的 1.25（网关 go.mod 要求 go 1.24.6，1.25 满足）。
+        # 镜像源正常时把它删掉，Dockerfile 默认就是 golang:1.24。
+        GO_IMAGE: docker.m.daocloud.io/library/golang:1.25
+    image: demo-gateway:local
+    container_name: demo-gateway
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      ZEBRA_GW_APP_PORT: "5121"
+      # 与 ZebraRBAC 的 SECRET_KEY 必须一致（否则登录成功但每个接口 401）
+      ZEBRA_GW_APP_JWTSECRET: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      ZEBRA_GW_APP_RBACURL: http://rbac:5122
+      ZEBRA_GW_APP_DATABASEURL: postgres://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_gateway?sslmode=disable
+      ZEBRA_GW_APP_ALLOWORIGINS: http://127.0.0.1:8080,http://localhost:8080
+      ZEBRA_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:-demo-internal-token-not-for-prod}
+      ZEBRA_ACCESS_LOG_KEEP_DAYS: "7"
+      ZEBRA_ACCESS_LOG_KEEP_DAYS_WRITE: "7"
+    ports:
+      - "127.0.0.1:5121:5121"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rbac:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5121/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [demo-net]
+
+  # ------------------------------------------------------------- RBAC 5122
+  rbac:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+      additional_contexts:
+        src: ${ZEBRA_SRC_ROOT:-../..}/ZebraRBAC
+      args:
+        REQ_FILE: requirements.local.txt
+        # 上游 requirements 漏了 httpx，而 app/core/platform_config.py 在 import 期就用了它
+        EXTRA_PKGS: httpx==0.28.1
+    image: demo-rbac:local
+    container_name: demo-rbac
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      PG_SERVER: postgres:5432
+      PG_USER: demo
+      PG_PASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+      PG_DB: zebra_rbac
+      SECRET_KEY: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      ZEBRA_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:-demo-internal-token-not-for-prod}
+      # 演示栈不跑 Nacos；这里**不要**设成 none —— RBAC 用「变量是否存在」判断是否启用，
+      # 设了反而会去 import nacos 并刷一条加载失败日志。
+      # 演示用管理员口令（仅本地演示）
+      ZEBRA_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-demo-admin-2026}
+    command: >
+      sh -c "python /seed/rbac_bootstrap.py &&
+             python /seed/apply_sql.py /seed/01-rbac-metadata.sql &&
+             python create_admin.py &&
+             exec python -m uvicorn app.main:app --host 0.0.0.0 --port 5122"
+    volumes:
+      - ./seed:/seed:ro
+    ports:
+      - "127.0.0.1:5122:5122"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5122/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [demo-net]
+
+  # ------------------------------------------------------------- CICD 5123
+  cicd:
+    build:
+      context: .
+      dockerfile: Dockerfile.cicd
+      additional_contexts:
+        src: ${ZEBRA_SRC_ROOT:-../..}/ZebraCICD
+    image: demo-cicd:local
+    container_name: demo-cicd
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      ZEBRA_APP_PORT: "5123"
+      ZEBRA_APP_DATABASEURL: postgres://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_cicd?sslmode=disable
+      ZEBRA_FIELD_KEY: 64656d6f2d6669656c642d6b65792d6c6f63616c2d6f6e6c792d303030303030
+      ZEBRA_REDIS_ADDR: redis:6379
+      ZEBRA_REDIS_PASSWORD: ${DEMO_REDIS_PASSWORD:-demo-redis-pass-local-only}
+      ZEBRA_APP_GITLABURL: https://gitlab.com
+      ZEBRA_APP_GITLABTOKEN: ""
+      # 演示栈不连真 Jenkins / Harbor，填占位值；发布类操作会明确报错而非静默成功
+      ZEBRA_APP_JENKINSURL: http://jenkins.invalid:8080/
+      ZEBRA_APP_JENKINSUSER: demo
+      ZEBRA_APP_JENKINSPASS: demo-jenkins-pass-not-for-prod
+      ZEBRA_APP_HARBORURL: registry.demo.invalid
+      ZEBRA_SETTINGS_URL: http://agent-api:5125/internal/settings/effective
+      ZEBRA_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:-demo-internal-token-not-for-prod}
+    ports:
+      - "127.0.0.1:5123:5123"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5123/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [demo-net]
+
+  # -------------------------------------------------------------- RAG 5124
+  rag:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+      additional_contexts:
+        src: ${ZEBRA_SRC_ROOT:-../..}/ZebraRAG
+      args:
+        REQ_FILE: requirements.txt
+    image: demo-rag:local
+    container_name: demo-rag
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      PG_SERVER: postgres:5432
+      PG_USER: demo
+      PG_PASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+      PG_DB: zebra_rag
+      SECRET_KEY: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      NACOS_SERVER_ADDR: none
+      # 全部指向桩模型：没有 key 也能跑通「入库 → 切片 → 向量 → 检索 → 生成」
+      OPENAI_API_BASE: http://stub:5199/v1
+      OPENAI_API_KEY: demo-stub-no-key
+      LLM_API_ENDPOINT: http://stub:5199
+      LLM_MODEL: stub-model
+      EMBEDDING_MODEL: stub-embedding
+      EMBEDDING_DIM: "1536"
+      # 桩 embedding 只反映字面重合，阈值调低才看得到答案；换成真模型时改回 0.45
+      MIN_SCORE: "0.2"
+      RERANK_ENABLED: "false"
+      SERVICE_PORT: "5124"
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5124"]
+    ports:
+      - "127.0.0.1:5124:5124"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      stub:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5124/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [demo-net]
+
+  # --------------------------------------------------------- 控制面 5125
+  agent-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+      additional_contexts:
+        src: ${ZEBRA_AGENT_ROOT:-../../../ZebraAgent}
+    image: demo-agent:local
+    container_name: demo-agent-api
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      ZEBRA_JWT_SECRET: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      ZEBRA_RBAC_BASE: http://rbac:5122
+      ZEBRA_PG_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_cicd
+      ZEBRA_PG_DB: zebra_cicd
+      PG_SERVER: postgres:5432
+      PG_PORT: "5432"
+      PG_USER: demo
+      PG_PASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+      ZEBRA_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:-demo-internal-token-not-for-prod}
+      ZEBRA_SECRET_KEY: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      ZEBRA_AUDIT_LOG: /app/logs/tool_calls.jsonl
+    command: ["python", "-m", "uvicorn", "agent_api.app:app", "--host", "0.0.0.0", "--port", "5125"]
+    ports:
+      - "127.0.0.1:5125:5125"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5125/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks: [demo-net]
+
+  # --------------------------------------------------------- 小马助手 5126
+  xiaoma:
+    image: demo-agent:local
+    container_name: demo-xiaoma
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      ZEBRA_JWT_SECRET: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      ZEBRA_RBAC_BASE: http://rbac:5122
+      ZEBRA_GATEWAY: http://gateway:5121
+      ZEBRA_PG_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_cicd
+      ZEBRA_PG_DB: zebra_cicd
+      PG_SERVER: postgres:5432
+      PG_PORT: "5432"
+      PG_USER: demo
+      PG_PASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+      ZEBRA_SECRET_KEY: ${DEMO_JWT_SECRET:-demo-jwt-secret-not-for-prod}
+      ZEBRA_AUDIT_LOG: /app/logs/tool_calls.jsonl
+      ZEBRA_ALLOW_WRITE: "1"
+    command: ["python", "-m", "uvicorn", "assistant.api:app", "--host", "0.0.0.0", "--port", "5126"]
+    ports:
+      - "127.0.0.1:5126:5126"
+    depends_on:
+      agent-api:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5126/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks: [demo-net]
+
+  # ----------------------------------------------------------- 前端 8080
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    image: demo-web:local
+    container_name: demo-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [demo-net]
+
+  # --------------------------------------------------- 一次性种子任务
+  # CICD 的表由 Go 进程 AutoMigrate 建，所以这里先等 applications 表出现，
+  # 再灌演示数据、网关路由、agent/小马 表结构与默认模型。
+  seed:
+    image: docker.m.daocloud.io/pgvector/pgvector:pg16
+    container_name: demo-seed
+    restart: "no"
+    environment:
+      PGPASSWORD: ${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}
+      PGHOST: postgres
+      PGUSER: demo
+    entrypoint: ["bash", "/seed/seed.sh"]
+    volumes:
+      - ./seed:/seed:ro
+      # agent / 小马 需要的表结构（只读挂载，不改动源仓库）
+      - ${ZEBRA_AGENT_ROOT:-../../../ZebraAgent}/db:/zebra-db:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cicd:
+        condition: service_started
+    networks: [demo-net]
+
+networks:
+  demo-net:
+    name: zebrademo-net
+
+volumes:
+  demo-pgdata:
+    name: zebrademo-pgdata
+  demo-redisdata:
+    name: zebrademo-redisdata

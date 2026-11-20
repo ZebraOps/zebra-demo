@@ -1,0 +1,38 @@
+== docker compose ps ==
+NAME             STATUS
+demo-agent-api   Up 2 minutes (healthy)
+demo-cicd        Up 3 minutes (healthy)
+demo-gateway     Up 3 minutes (healthy)
+demo-postgres    Up 3 minutes (healthy)
+demo-rag         Up 3 minutes (healthy)
+demo-rbac        Up 3 minutes (healthy)
+demo-redis       Up 3 minutes (healthy)
+demo-stub        Up 3 minutes (healthy)
+demo-web         Up 2 minutes (healthy)
+demo-xiaoma      Up 2 minutes (healthy)
+
+== verify.sh ==
+== 1) 各服务 /health ==
+   5121/health -> 200
+   5122/health -> 200
+   5123/health -> 200
+   5124/health -> 200
+   5125/health -> 200
+   5126/health -> 200
+== 2) 网关鉴权（无 token 应 401） ==
+   /cicd/api/applications 不带 token -> 401（期望 401）
+== 3) 登录拿 token ==
+   token 长度 = 119
+== 4) /rbac/authorization（期望 permissions.all=true） ==
+   permissions.all = True
+== 5) /cicd/api/applications ==
+   HTTP 200
+{"code":200,"message":"success","data":[{"id":3,"repo_id":3,"c_name":"演示知识库","e_name":"demo-rag","listen_port":5124,"health_check_type":"http","health_check_url":"/health","health_check_expected_status":"","health_check_body_contains":"","health_check_headers":"","description":"演示用�
+== 6) 小马应答一次 ==
+   收到 answer 事件
+data: {"content": "（stub 模型）根据检索到的资料：hello, who are you?"}
+
+== 7) 前端 ==
+   http://127.0.0.1:8080/login -> 200
+
+验收全部通过

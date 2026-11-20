@@ -1,0 +1,29 @@
+# 共享 Python 镜像：RBAC / RAG 共用，靠 build args 区分依赖清单。
+# 源码通过 compose 的 named context `src` 带入；构建上下文是本仓库的 demo/ 目录。
+FROM docker.m.daocloud.io/library/python:3.11-slim
+
+ARG REQ_FILE=requirements.txt
+# 演示栈不跑 Nacos：nacos-sdk-python 会拉起 a2a-sdk，它要求 pydantic>=2.11.3，
+# 与上游钉死的 pydantic==2.11.1 直接冲突（ResolutionImpossible）。
+# 代码里 Nacos 是懒加载，去掉这个包不影响启动。
+ARG SKIP_PKGS="nacos-sdk-python"
+# 上游清单里漏掉的运行期依赖（例如 RBAC 的 app/core/platform_config.py 在 import 期
+# 就用了 httpx，但 requirements.txt 里没有它）。
+ARG EXTRA_PKGS=""
+
+ENV PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 \
+    TZ=Asia/Shanghai \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+COPY --from=src ${REQ_FILE} /tmp/req.txt
+RUN for p in ${SKIP_PKGS}; do sed -i "/^${p}[=<>\[]/Id" /tmp/req.txt; done \
+ && pip install --no-cache-dir -r /tmp/req.txt \
+ && if [ -n "${EXTRA_PKGS}" ]; then pip install --no-cache-dir ${EXTRA_PKGS}; fi
+
+COPY --from=src . /app
+
+CMD ["python", "-c", "print('override command in compose')"]

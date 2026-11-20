@@ -1,0 +1,1 @@
+import{h as e}from"./index-COnTkdhw.js";const c=a=>e.get("/cicd/api/languages",a),s=a=>e.post("/cicd/api/languages",a),n=(a,g)=>e.put(`/cicd/api/languages/${a}`,g),u=a=>e.delete(`/cicd/api/languages/${a}`);export{s as c,u as d,c as f,n as u};

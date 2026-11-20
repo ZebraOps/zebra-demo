@@ -1,0 +1,33 @@
+# ZebraAgent（agent_api 5125 / 小马 5126）：一个镜像两种 command。
+# 源码通过 compose 的 named context `src` 带入（ZEBRA_AGENT_ROOT）。
+FROM docker.m.daocloud.io/library/python:3.11-slim
+
+ENV PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 \
+    TZ=Asia/Shanghai \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+# 依赖清单直接写在这个镜像里：它是本镜像专属的，不需要上游仓库配合，
+# 也就不会出现「Dockerfile 在本仓库、清单在别的仓库」导致 COPY 失败。
+RUN pip install --no-cache-dir \
+      fastapi==0.115.12 \
+      "uvicorn[standard]==0.34.0" \
+      pydantic==2.11.1 \
+      pydantic-settings==2.8.1 \
+      psycopg2-binary==2.9.10 \
+      httpx==0.28.1 \
+      PyYAML==6.0.2 \
+      openai==1.109.1 \
+      PyJWT==2.10.1 \
+      cryptography==44.0.2 \
+      python-multipart==0.0.20 \
+      python-dotenv==1.1.0 \
+      mcp==1.30.0
+
+COPY --from=src . /app
+RUN mkdir -p /app/logs
+
+CMD ["python", "-m", "uvicorn", "agent_api.app:app", "--host", "0.0.0.0", "--port", "5125"]

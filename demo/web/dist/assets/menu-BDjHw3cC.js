@@ -1,0 +1,1 @@
+import{h as s}from"./index-CvFyR6qn.js";const c=e=>s.get("/rbac/menus/tree",e),a=e=>s.post("/rbac/menus",e),u=(e,t)=>s.put(`/rbac/menus/${e}`,t),r=e=>s.delete(`/rbac/menus/${e}`),o=e=>s.post("/rbac/menus/sync",e);export{a as c,r as d,c as f,o as s,u};

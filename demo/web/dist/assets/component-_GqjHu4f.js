@@ -1,0 +1,1 @@
+import{h as t}from"./index-CvFyR6qn.js";const e=o=>t.get("/rbac/components",o),c=o=>t.post("/rbac/components",o),p=(o,n)=>t.put(`/rbac/components/${o}`,n),a=o=>t.delete(`/rbac/components/${o}`),m=o=>t.post("/rbac/components/sync",o);export{c,a as d,e as f,m as s,p as u};

@@ -1,0 +1,20 @@
+# ZebraCICD 镜像（Go）。
+# 注意：CICD 的 go.mod 要求 go 1.25.0，用 golang:1.24 会在 GOTOOLCHAIN=local 下直接失败，
+# 所以这里用 1.25（同为国内 daocloud 源）。仅用于本地演示。
+FROM docker.m.daocloud.io/library/golang:1.25 AS build
+WORKDIR /src
+ENV GOPROXY=https://goproxy.cn,direct \
+    GOTOOLCHAIN=local \
+    CGO_ENABLED=0
+COPY --from=src go.mod go.sum ./
+RUN go mod download
+COPY --from=src . .
+RUN go build -o /out/cicd .
+
+FROM docker.m.daocloud.io/library/alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata
+WORKDIR /app
+COPY --from=build /out/cicd /app/cicd
+COPY --from=src config /app/config
+EXPOSE 5123
+ENTRYPOINT ["/app/cicd"]

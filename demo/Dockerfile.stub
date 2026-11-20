@@ -1,0 +1,12 @@
+# 桩模型服务（无 key 也能跑）：stdlib 实现，不需要装任何依赖。
+# 源码通过 compose 的 named context `src` 带入（ZEBRA_AGENT_ROOT）。
+FROM docker.m.daocloud.io/library/python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
+WORKDIR /app
+
+COPY --from=src tools/stub_model_server.py /app/tools/stub_model_server.py
+COPY stub_serve.py /app/stub_serve.py
+
+EXPOSE 5199
+CMD ["python", "/app/stub_serve.py"]

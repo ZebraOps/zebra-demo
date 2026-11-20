@@ -1,0 +1,1 @@
+import{h as r}from"./index-CrY2Qg6O.js";const p=o=>r.get("/rbac/groups",o),e=o=>r.post("/rbac/groups",o),a=(o,t)=>r.put(`/rbac/groups/${o}`,t),c=o=>r.delete(`/rbac/groups/${o}`);export{e as c,c as d,p as f,a as u};

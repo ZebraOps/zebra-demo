@@ -1,0 +1,1 @@
+import{j as e}from"./vendor-antd-pro-DeRJONzR.js";function r({en:s,children:a}){return e.jsxs("div",{className:"zb-card-title",children:[s?e.jsx("div",{className:"zb-page__eyebrow",children:s}):null,e.jsx("span",{className:"zb-card-title__text",children:a})]})}export{r as P};

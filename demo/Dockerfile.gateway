@@ -1,0 +1,23 @@
+# ZebraGateway 镜像（Go）。仅用于本地演示。
+#
+# 构建上下文是「本仓库的 demo/ 目录」（很小），源码通过 compose 的
+# named context `src` 带进来 —— 仓库之间不互相嵌套：只要把六个源码仓库放在同一个
+# 父目录（ZEBRA_SRC_ROOT），加 ZebraAgent（ZEBRA_AGENT_ROOT）就能构建。
+ARG GO_IMAGE=docker.m.daocloud.io/library/golang:1.24
+FROM ${GO_IMAGE} AS build
+WORKDIR /src
+ENV GOPROXY=https://goproxy.cn,direct \
+    GOTOOLCHAIN=local \
+    CGO_ENABLED=0
+COPY --from=src go.mod go.sum ./
+RUN go mod download
+COPY --from=src . .
+RUN go build -o /out/gateway .
+
+FROM docker.m.daocloud.io/library/alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata
+WORKDIR /app
+COPY --from=build /out/gateway /app/gateway
+COPY --from=src config /app/config
+EXPOSE 5121
+ENTRYPOINT ["/app/gateway"]
