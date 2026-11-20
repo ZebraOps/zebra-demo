@@ -105,22 +105,19 @@ docker compose -p zebrademo -f demo/docker-compose.demo.yml down -v
 细节都在 [`demo/README.md`](demo/README.md)：端口表、演示数据是什么、没有模型 key 怎么跑、改前端怎么重新出包。
 做过什么、踩过哪些坑，在 [`demo/MAKING-OF.md`](demo/MAKING-OF.md)；验收输出与页面截图在 `evidence/`。
 
-## 官网（静态页）
+## 官网
 
-`site/index.html` 是这个项目的对外介绍页：一块页面讲清「它解决什么问题、凭什么可信、能提供什么服务」，
-末尾是商业合作入口。单文件、无构建、无外部依赖，截图取自演示环境。
+官网已独立成仓库 **ZebraWeb**（`gitlab.com/zebra-ops/zebraweb`，本地 `F:/code/zebraops/ZebraWeb`）：
+React + Vite、中英双语、黑白灰四色，产品截图取自本项目演示环境。
 
-```bash
-python -m http.server 8090 --directory site   # 本地看：http://127.0.0.1:8090
-```
-
-设计与内容说明（信息架构、文案原则、待定项）见 [`site/DESIGN.md`](site/DESIGN.md)。
+本仓库里原先那套手写单页（`site/`）已删除；品牌基调与设计说明迁移到 ZebraWeb 的 `docs/`。
 
 ## 仓库地图
 
 | 仓库 | 本地路径 | 职责 |
 |---|---|---|
-| **ZebraDemo**（本仓库） | `F:/code/zebraops/ZebraDemo` | 项目介绍 + 一键演示栈（编排 / 种子 / 验收） |
+| **ZebraDemo**（本仓库） | `F:/code/zebraops/ZebraDemo` | 一键演示栈（编排 / 种子 / 验收） |
+| ZebraWeb | `F:/code/zebraops/ZebraWeb` | 对外官网（React + Vite，黑白灰四色） |
 | ZebraAdmin | `F:/code/zebraops/ZebraAdmin` | React + antd 管理台 |
 | ZebraGateway | `F:/code/zebraops/ZebraGateway` | API 网关：JWT、动态路由、访问日志 |
 | ZebraRBAC | `F:/code/zebraops/ZebraRBAC` | 权限中心（FastAPI + PG） |
