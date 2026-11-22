@@ -10,7 +10,11 @@ INSERT INTO service_routes (created_at, updated_at, prefix, target, rewrite, des
   (now(), now(), '/cicd',      'http://cicd:5123',      '',     '发布中心（演示）',          true),
   (now(), now(), '/rag',       'http://rag:5124',       '/api', '知识库（演示）',            true),
   (now(), now(), '/agent/api', 'http://agent-api:5125', '/api', 'AI 控制面（演示）',         true),
-  (now(), now(), '/assistant', 'http://xiaoma:5126',    '',     '小马助手（演示）',          true)
+  (now(), now(), '/assistant', 'http://xiaoma:5126',    '',     '小马助手（演示）',          true),
+  -- rewrite 写回前缀本身：ZebraAlert / ZebraJob 的路由自带 /alert、/job 前缀，
+  -- 网关默认会把前缀剥掉（/alert/health -> /health），必须显式写回，否则全是 404。
+  (now(), now(), '/alert',     'http://alert:5127',     '/alert', '告警平台（演示）',        true),
+  (now(), now(), '/job',       'http://job:5128',       '/job',   '任务调度（演示）',        true)
 ON CONFLICT (prefix) DO UPDATE
   SET target = EXCLUDED.target,
       rewrite = EXCLUDED.rewrite,
@@ -23,6 +27,7 @@ ON CONFLICT (prefix) DO UPDATE
 -- 但 RBAC 侧仍然校验 JWT（前端登录后带 token 取权限）。
 INSERT INTO whitelist_routes (created_at, updated_at, method, path, description) VALUES
   (now(), now(), 'GET',  '/health',                    '健康检查'),
+  (now(), now(), 'GET',  '/alert/health',              '告警平台健康检查'),
   (now(), now(), 'POST', '/rbac/login/access-token',   '登录'),
   (now(), now(), 'POST', '/rbac/login/swagger-token',  'Swagger 登录'),
   (now(), now(), 'GET',  '/rbac/authorization',        '取当前用户权限（RBAC 侧校验 JWT）'),

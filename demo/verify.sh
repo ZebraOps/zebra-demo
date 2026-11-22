@@ -10,8 +10,12 @@ fail=0
 code() { curl -s --noproxy '*' -o /dev/null -w '%{http_code}' --max-time 10 "$1"; }
 
 echo "== 1) 各服务 /health =="
-for p in 5121 5122 5123 5124 5125 5126; do
-  c=$(code "http://127.0.0.1:$p/health")
+for p in 5121 5122 5123 5124 5125 5126 5127 5128; do
+  if [ "$p" = "5128" ]; then
+    c=$(code "http://127.0.0.1:$p/job/health")
+  else
+    c=$(code "http://127.0.0.1:$p/health")
+  fi
   printf '   %s/health -> %s\n' "$p" "$c"
   [ "$c" = "200" ] || fail=1
 done
@@ -69,3 +73,24 @@ echo "   http://127.0.0.1:8080/login -> $(code http://127.0.0.1:8080/login)"
 echo
 if [ "$fail" -ne 0 ]; then echo "验收失败"; exit 1; fi
 echo "验收全部通过"
+
+echo "== 告警链路（接入 → 归一 → 查询） =="
+ING=$(curl -s --noproxy '*' --max-time 15 -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"name":"DemoStackSmoke","severity":"P1","service":"pg","environment":"prod","status":"firing","summary":"demo smoke check"}' \
+  "$GW/alert/api/ingest/generic")
+AID=$(printf '%s' "$ING" | python -c "import sys,json;d=json.load(sys.stdin);r=(d.get('results') or [{}])[0];print(r.get('id',''))" 2>/dev/null)
+printf '   接入告警 -> id=%s\n' "${AID:-失败}"
+[ -n "$AID" ] || fail=1
+
+if [ -n "$AID" ]; then
+  DET=$(curl -s --noproxy '*' --max-time 10 -H "Authorization: Bearer $TOKEN" "$GW/alert/api/alerts/$AID")
+  SEV=$(printf '%s' "$DET" | python -c "import sys,json;d=json.load(sys.stdin);print(d.get('severity',''))" 2>/dev/null)
+  TOPO=$(printf '%s' "$DET" | python -c "import sys,json;d=json.load(sys.stdin);t=d.get('related_topology') or {};print(t.get('node',''))" 2>/dev/null)
+  printf '   级别=%s 拓扑节点=%s\n' "${SEV:-?}" "${TOPO:-无}"
+  [ "$SEV" = "P1" ] || fail=1
+fi
+
+echo "== 调度器（任务列表 / 审批队列） =="
+JOBS=$(curl -s --noproxy '*' --max-time 10 -H "Authorization: Bearer $TOKEN" "$GW/job/api/jobs")
+printf '   任务数=%s\n' "$(printf '%s' "$JOBS" | python -c "import sys,json;print(len(json.load(sys.stdin).get('items') or []))" 2>/dev/null)"

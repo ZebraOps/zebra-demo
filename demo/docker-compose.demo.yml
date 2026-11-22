@@ -41,6 +41,8 @@ services:
       - demo-pgdata:/var/lib/postgresql/data
       # 首次启动建四个库 + vector / uuid-ossp 扩展
       - ${ZEBRA_AGENT_ROOT:-../../../ZebraAgent}/deploy/initdb/01-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+      # 告警 / 调度两个库（演示栈自己的初始化脚本，不修改 ZebraAgent）
+      - ./seed/99-alert-job-databases.sql:/docker-entrypoint-initdb.d/99-alert-job-databases.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U demo -d postgres"]
       interval: 5s
@@ -263,6 +265,79 @@ services:
       start_period: 20s
     networks: [demo-net]
 
+  # --------------------------------------------------- 告警平台 5127
+  alert:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+      additional_contexts:
+        src: ${ZEBRA_SRC_ROOT:-../..}/ZebraAlert
+      args:
+        REQ_FILE: requirements.txt
+        EXTRA_PKGS: ""
+    image: demo-alert:local
+    container_name: demo-alert
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      ZEBRA_ALERT_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_alert
+      ZEBRA_ALERT_CICD_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_cicd
+      ZEBRA_ALERT_JOB_URL: http://job:5128
+      ZEBRA_ALERT_AUTOINIT: "1"
+      # 演示栈里让它自己跑探测 tick 与升级扫描（生产接 ZebraJob 时置 0）
+      ZEBRA_ALERT_INTERNAL_SCHED: "1"
+      ZEBRA_ALERT_SEED_DEMO: "1"
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5127"]
+    ports:
+      - "127.0.0.1:5127:5127"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5127/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks: [demo-net]
+
+  # --------------------------------------------------- 任务调度 5128
+  job:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+      additional_contexts:
+        src: ${ZEBRA_SRC_ROOT:-../..}/ZebraJob
+      args:
+        REQ_FILE: requirements.txt
+        EXTRA_PKGS: ""
+    image: demo-job:local
+    container_name: demo-job
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      ZEBRA_JOB_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_job
+      ZEBRA_JOB_ALERT_URL: http://alert:5127
+      ZEBRA_JOB_AUTOINIT: "1"
+      ZEBRA_JOB_TICK: "5"
+      ZEBRA_JOB_INSTANCE: demo-job-a
+      ZEBRA_JOB_SEED_DEMO: "1"
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5128"]
+    ports:
+      - "127.0.0.1:5128:5128"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      alert:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5128/job/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks: [demo-net]
+
   # --------------------------------------------------------- 控制面 5125
   agent-api:
     build:
@@ -377,6 +452,10 @@ services:
       postgres:
         condition: service_healthy
       cicd:
+        condition: service_started
+      alert:
+        condition: service_started
+      job:
         condition: service_started
     networks: [demo-net]
 
