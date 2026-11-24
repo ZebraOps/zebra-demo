@@ -83,7 +83,19 @@ ensure_repo() { # ensure_repo <name> <desc>
   else
     out="$(api POST "/user/repos" "$body")"
   fi
-  echo "$out" | grep -q '"full_name"' && echo "  已创建（$VISIBILITY）" || { echo "  创建失败：$out" >&2; return 1; }
+  if echo "$out" | grep -q '"full_name"'; then
+    echo "  已创建（$VISIBILITY）"
+  else
+    echo "$out" | grep -q "Resource not accessible" && cat >&2 <<'HINT'
+  创建失败：token 没有建仓权限。
+    → github.com/settings/tokens 编辑该 token：
+      Account permissions → Administration: Read and write
+      Repository permissions → Contents: Read and write
+      Repository access → All repositories（或至少选中这 10 个）
+HINT
+    echo "  创建失败：$(echo "$out" | head -3 | tr -d '\n')" >&2
+    return 1
+  fi
 }
 
 push_repo() { # push_repo <name> <dir> <desc>
@@ -92,7 +104,7 @@ push_repo() { # push_repo <name> <dir> <desc>
   cd "$dir"
   git rev-parse --git-dir >/dev/null 2>&1 || { echo "  不是 git 仓库，跳过" >&2; return 1; }
 
-  ensure_repo "$name" "$desc"
+  ensure_repo "$name" "$desc" || { echo "  跳过推送（仓还没建起来）" >&2; return 1; }
 
   local url="https://x-access-token:$TOKEN@github.com/$OWNER/$name.git"
   git remote get-url github >/dev/null 2>&1 && git remote remove github
@@ -100,7 +112,8 @@ push_repo() { # push_repo <name> <dir> <desc>
   echo "  remote github 指向 https://github.com/$OWNER/$name.git（token 不落盘）"
 
   # 分支：main 一定推，另外带上当前分支（ZebraAgent 在 feat 上）
-  local branches="${BRANCHES:-main $(git rev-parse --abbrev-ref HEAD | grep -v '^HEAD$' || true)}"
+  local branches
+  branches="$(printf '%s\n' ${BRANCHES:-main $(git rev-parse --abbrev-ref HEAD | grep -v '^HEAD$' || true)} | awk '!seen[$0]++')"
   for b in $branches; do
     git rev-parse --verify "$b" >/dev/null 2>&1 || continue
     printf "  推送 %-22s " "$b"
