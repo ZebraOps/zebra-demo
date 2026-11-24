@@ -47,8 +47,8 @@ bash scripts/push-to-github.sh zebraalert # 只推一个
 
 - **敏感信息**：全仓扫描无 `.env` / 私钥 / token 入库（`ZebraAdmin/.env` 是 Vite 前端配置，
   不含凭据；`ZebraDemo/demo/.env.demo.example` 是示例）。各仓 `.gitignore` 覆盖 `.env` / `node_modules` / `dist` / `__pycache__`。
-- **LICENSE**：统一 MIT（`Copyright (c) 2024-2026 Chen Wenming`），本轮给
-  ZebraAlert / ZebraJob / ZebraDemo / ZebraWeb 补齐。
+- **LICENSE**：统一 **Apache-2.0**（`Copyright 2024-2026 Zebra`），每个仓另带 `NOTICE`。
+  选 Apache-2.0 而不是 MIT：它显式授予专利许可、要求保留 NOTICE，对外展示时更稳妥。
 - **`ZebraDemo/demo/web/dist/` 是故意入库的**：预构建前端快照，让 `demo/up.sh` 不需要 npm。
   `.gitignore` 里有注释说明，别当垃圾删。
 
