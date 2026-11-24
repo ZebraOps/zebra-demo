@@ -144,19 +144,34 @@ React + Vite、中英双语、黑白灰四色，产品截图取自本项目演�
 
 ## 仓库地图
 
-| 仓库 | 本地路径 | 职责 |
-|---|---|---|
-| **ZebraDemo**（本仓库） | `F:/code/zebraops/ZebraDemo` | 一键演示栈（编排 / 种子 / 验收） |
-| ZebraWeb | `F:/code/zebraops/ZebraWeb` | 对外官网（React + Vite，黑白灰四色） |
-| ZebraAdmin | `F:/code/zebraops/ZebraAdmin` | React + antd 管理台 |
-| ZebraGateway | `F:/code/zebraops/ZebraGateway` | API 网关：JWT、动态路由、访问日志 |
-| ZebraRBAC | `F:/code/zebraops/ZebraRBAC` | 权限中心（FastAPI + PG） |
-| ZebraCICD | `F:/code/zebraops/ZebraCICD` | 发布中心 + 基础设施（Go） |
-| ZebraRAG | `F:/code/zebraops/ZebraRAG` | 知识库（FastAPI + pgvector） |
-| ZebraAgent | `F:/code/ZebraAgent` | 工具面（MCP）、控制面 API、小马助手、品牌与文档 |
+一共 10 个仓库。按「先看懂、再跑起来、最后看细节」的顺序读：
 
-远端都在私有 GitLab 组 `zebra-ops` 下：`zebra-admin / zebra-gateway / zebra-rbac /
-zebra-cicd / zebra-rag / zebra-agent`，本仓库是 `zebraops`（<https://gitlab.com/zebra-ops/zebraops>）。
+| # | 仓库 | 职责 | 建议 |
+|---|---|---|---|
+| 1 | **ZebraDemo**（本仓库） | 项目门面 + 一键演示栈（编排 / 种子 / 验收） | 从这里开始：`bash demo/up.sh` |
+| 2 | ZebraAgent | 工具面（37 个 MCP 工具）、控制面 API、小马助手、架构与品牌文档 | 想知道「AI 到底做了哪些事」看这里 |
+| 3 | ZebraAlert | 告警接入与响应：归一化 / 去重 / 抑制 / 路由 / 值班 / 事件聚合 | 告警这条线的全部逻辑 |
+| 4 | ZebraJob | 薄调度内核：cron / interval、多步编排、审批与风险定档 | 定时任务与自愈的执行面 |
+| 5 | ZebraRBAC | 统一权限：组织 / 角色 / 功能点 / 数据范围 | 所有「能不能点」都归它管 |
+| 6 | ZebraCICD | 发布中心与基础设施（Go）：流水线、K8s 工作负载、审计 | 变更从哪里来 |
+| 7 | ZebraRAG | 知识库（FastAPI + pgvector）：文档入库、切片、混合检索 | 问答与 SOP 的底座 |
+| 8 | ZebraGateway | 统一网关（Go）：动态路由、JWT 注入、限流、访问日志 | 所有流量的大门 |
+| 9 | ZebraAdmin | 运维控制台（React + antd）：黑白灰设计体系，菜单由 RBAC 驱动 | 界面在这里 |
+| 10 | ZebraWeb | 官网与系统文档（React + Vite） | 对外形象 |
+
+本地对照：`F:/code/ZebraAgent` 与 `F:/code/zebraops/<仓库名>`。
+
+**远端**：主仓在私有 GitLab 组 `zebra-ops`（CI / Runner / 内网访问都在那边）；
+GitHub 是**镜像**，只多一个 remote，不改 origin、不重写历史：
+
+```bash
+export GITHUB_OWNER=<用户名或组织>
+export GITHUB_TOKEN=...            # 或 echo <token> > ~/.github_token
+bash scripts/push-to-github.sh     # 全部；也可只推一个：bash scripts/push-to-github.sh zebraalert
+```
+
+脚本做的事：GitHub 上没有就建（带简介）、有就复用；然后 `main` + 当前分支 + tags 全推。
+token 只拼进本次 push 的 URL，不写进 `.git/config`。
 
 ## 文档导航
 
@@ -168,6 +183,7 @@ zebra-cicd / zebra-rag / zebra-agent`，本仓库是 `zebraops`（<https://gitla
 | 后续规划与复基线 | `ZebraAgent/docs/ROADMAP.md` |
 | 演示栈怎么用 / 怎么改 | `demo/README.md` |
 | 演示栈怎么做的、踩过哪些坑 | `demo/MAKING-OF.md` |
+| 怎么镜像到 GitHub / 推送前清理了什么 | `docs/GITHUB.md` |
 
 ## 边界（别拿它当生产）
 
