@@ -1,16 +1,16 @@
-# ZebraDemo · ZebraOps 斑马智能运维平台（介绍 + 一键演示）
+# ZebraOps 斑马智能运维平台
 
 [English](./README.en.md) | 中文
 
-本仓库是 **ZebraOps 这个项目自己的门面**：一份项目介绍 + 一套**一条命令起全套**的演示栈。
+本仓库是 **ZebraOps 平台的门面**：一份项目总览 + 一套**一条命令起全套**的演示栈。
 
-- 只想看看它长什么样 / 给同事演示 → 见下面「快速开始」，**不需要**任何模型 key。
-- 想改源码 → 六个服务仓库在文末「仓库地图」里，本仓库只放演示编排，不重复实现业务逻辑。
+- 只想看看它长什么样 / 给同事演示 → 见「快速开始」，**不需要**任何模型 key。
+- 想改源码 → 各服务仓库在「仓库地图」里，本仓库只放演示编排与文档，不重复实现业务逻辑。
 
-> 说明：业务代码**不在这里**。本仓库只包含编排（compose / Dockerfile / 种子数据 / 验收脚本）
-> 与文档，构建时从同级的六个源码仓库取代码。
+> 业务代码**不在这里**。本仓库只包含编排（compose / Dockerfile / 种子数据 / 验收脚本）与文档，
+> 构建时从同级的服务源码仓库取代码。
 
-## 这是什么
+## 🧭 这是什么
 
 ZebraOps 是一个面向 DevOps / SRE 的**一体化运维平台**：把「权限、发布、基础设施、知识库、
 AI 助手、审计」放在一个入口里，且所有 AI 动作都受 RBAC 与人工审批约束。
@@ -22,17 +22,18 @@ AI 助手、审计」放在一个入口里，且所有 AI 动作都受 RBAC 与�
 | 发布中心 | 仓库 → 应用 → 构建/部署模板 → 环境 → 发布任务（preflight、DryRun、发布快照与 diff、失败回滚、生产审批闸门） | ZebraCICD |
 | 基础设施 | K8s 集群/工作负载工作台、Linux 节点、容器终端、镜像仓库、Git 站点（多平台） | ZebraCICD |
 | 知识库 | 文档入库 → 结构化切片 → 向量 + 关键词混合检索 → rerank → 带出处回答、版本与回滚 | ZebraRAG |
-| AI 工具面 | 253 路由 → 237 动作 / 42 工具（read/write/destructive 分级），写操作必须审批 + 验证 + 可回滚 | ZebraAgent（MCP） |
+| AI 工具面 | 253 路由 → 237 动作 / 43 工具（read/write/destructive 分级），写操作必须审批 + 验证 + 可回滚 | ZebraAgent（MCP） |
 | 小马助手 | 平台内置对话助手：读真实数据、能调工具、写操作给确认卡 | ZebraAgent（assistant） |
 | 平台治理 | 全局日志、平台设置（热生效）、审计回放、事件中心/审批中心 | ZebraAgent（agent_api + ZebraAdmin） |
+| 告警 | 告警接入/归一化/去重/抑制/路由/值班/事件聚合，只点火不处置 | ZebraAlert |
+| 调度 | 薄调度内核：cron/interval、多步编排、审批与风险定档 | ZebraJob |
 | 前端 | React + antd 管理台（菜单、表格、表单、设计系统） | ZebraAdmin |
+| 官网 | React + Vite，中英双语，黑白灰四色 | ZebraWeb |
 
 **关于 AI 的准确说法**：平台的「AI 能力」= 知识库的 LLM（RAG）+ 小马助手；工具面本身是确定性代码，
-外部 harness（如 Hermes）通过 MCP 调它——不是平台自己在做判断。演示栈里模型走桩服务，
-只证明链路通，不代表模型效果。
+外部 harness 通过 MCP 调它——不是平台自己在做判断。演示栈里模型走桩服务，只证明链路通，不代表模型效果。
 
-
-## 演示栈包含什么（2026-11-22）
+## 📦 演示栈包含什么
 
 12 个容器 + 1 个一次性种子任务，全部绑 `127.0.0.1`，端口 5xxx，与开发栈完全隔离：
 
@@ -40,28 +41,19 @@ AI 助手、审计」放在一个入口里，且所有 AI 动作都受 RBAC 与�
 |---|---|---|
 | demo-web | 8080 | 后台前端（构建产物 + nginx） |
 | demo-gateway | 5121 | 唯一入口 |
-| demo-rbac / demo-cicd / demo-rag / demo-agent-api / demo-xiaoma / demo-stub | 5122–5126 / 5199 | 原有五个服务 + 模型桩 |
-| **demo-alert** | 5127 | 告警接入 / 治理 / 关联 / 推送 / 预案点火 |
-| **demo-job** | 5128 | 定时与编排：条件、验证、人工审批（含启动时自动建 3 条标准任务） |
+| demo-rbac / demo-cicd / demo-rag / demo-agent-api / demo-xiaoma / demo-stub | 5122–5126 / 5199 | 六个服务 + 模型桩 |
+| demo-alert | 5127 | 告警接入 / 治理 / 关联 / 推送 / 预案点火 |
+| demo-job | 5128 | 定时与编排：条件、验证、人工审批（含启动时自动建 3 条标准任务） |
 | demo-postgres / demo-redis | 55432 / 56379 | PG（七个库）+ Redis |
 
-验收（`bash demo/verify.sh`）现在覆盖到：
+验收（`bash demo/verify.sh`）覆盖：各服务 `/health`（5121–5128 全 200）、前端（8080/login 200）、
+告警链路（接入告警 → id=N，级别 P1）、调度器（任务数=3：探测 tick / 升级扫描 / 每日摘要）。
 
-```
-1) 各服务 /health ......... 5121–5128 全 200
-7) 前端 .................. 8080/login 200
-告警链路 ................. 接入告警 -> id=N，级别 P1
-调度器 ................... 任务数=3（探测 tick / 升级扫描 / 每日摘要）
-```
+> 两个已修的坑：① 网关会剥掉前缀——`/alert/health` 转发成 `/health`，所以 ZebraAlert / ZebraJob
+> 的 `rewrite` 写成前缀本身（`/alert`、`/job`），否则经网关全 404；② Windows/MSYS 下 curl 传中文
+> JSON 会 400，验收脚本统一用 ASCII 摘要。
 
-两个坑（都已修）：
-
-- **网关会剥掉前缀**：`/alert/health` 转发成 `/health`。ZebraAlert / ZebraJob 的路由自带
-  `/alert`、`/job` 前缀，所以演示栈里把 `rewrite` 写成前缀本身（`/alert`、`/job`），
-  否则经网关全是 404。
-- **curl 传中文 JSON 会 400**（Windows/MSYS 引号与编码）：验收脚本里统一用 ASCII 摘要。
-
-## 架构（演示栈实际拓扑）
+## 🏗️ 架构（演示栈实际拓扑）
 
 ```
                    浏览器
@@ -69,7 +61,7 @@ AI 助手、审计」放在一个入口里，且所有 AI 动作都受 RBAC 与�
               ┌──────▼──────┐
               │ demo-web    │ nginx：托管前端 + 反代 API 前缀
               └──────┬──────┘
-                     │ /rbac /cicd /rag /agent/api /assistant
+                     │ /rbac /cicd /rag /agent/api /assistant /alert /job
               ┌──────▼──────┐
               │demo-gateway │ JWT 校验 + 动态路由（路由存 DB，30s 热加载）
               └──┬───┬───┬──┘
@@ -93,21 +85,17 @@ AI 助手、审计」放在一个入口里，且所有 AI 动作都受 RBAC 与�
                   └───────────────────┘
 ```
 
-## 快速开始
+## 🚀 快速开始
 
-前置：六个源码仓库在本机（演示栈会从它们取代码构建）。
-默认布局 = 五个服务仓库与 `ZebraDemo` 同级，`ZebraAgent` 在同一父目录：
-
-```
-F:/code/zebraops/{ZebraGateway,ZebraCICD,ZebraRBAC,ZebraRAG,ZebraDemo}
-F:/code/ZebraAgent
-```
+前置：各服务源码仓库在本机（演示栈会从它们取代码构建）。
+默认布局 = 服务仓库与本仓库同级（同级目录下有 `zebra-gateway` / `zebra-cicd` / `zebra-rbac` /
+`zebra-rag` / `zebra-admin` / `zebra-agent` / `zebraalert` / `zebrajob` 等）。
 
 不一致就用环境变量指过去：
 
 ```bash
-export ZEBRA_SRC_ROOT=F:/code/zebraops      # 五个服务仓库所在目录
-export ZEBRA_AGENT_ROOT=F:/code/ZebraAgent  # ZebraAgent 仓库
+export ZEBRA_SRC_ROOT=..          # 服务仓库所在目录（默认与本仓库同级）
+export ZEBRA_AGENT_ROOT=../zebra-agent
 ```
 
 起栈（约 1 分钟到全 healthy；首次要构建镜像）：
@@ -130,41 +118,37 @@ bash demo/verify.sh
 docker compose -p zebrademo -f demo/docker-compose.demo.yml down -v
 ```
 
-端口与隔离：`8080`（前端）、`5121-5126`（网关/RBAC/CICD/RAG/控制面/小马）、`5199`（桩模型）、
-`55432`（PG）、`56379`（Redis），全部绑 `127.0.0.1`；容器 `demo-*`、网络 `zebrademo-net`、
+端口与隔离：`8080`（前端）、`5121-5126`（网关/RBAC/CICD/RAG/控制面/小马）、`5127-5128`（告警/调度）、
+`5199`（桩模型）、`55432`（PG）、`56379`（Redis），全部绑 `127.0.0.1`；容器 `demo-*`、网络 `zebrademo-net`、
 卷 `zebrademo-*`，**不占用**开发栈的 4121-4126 / 15432 / 9080 / 5000 / 18080。
 
-细节都在 [`demo/README.md`](demo/README.md)：端口表、演示数据是什么、没有模型 key 怎么跑、改前端怎么重新出包。
-做过什么、踩过哪些坑，在 [`demo/MAKING-OF.md`](demo/MAKING-OF.md)；验收输出与页面截图在 `evidence/`。
+细节在 [`demo/README.md`](demo/README.md)：端口表、演示数据、没有模型 key 怎么跑、改前端怎么重新出包。
+做过什么、踩过哪些坑在 [`demo/MAKING-OF.md`](demo/MAKING-OF.md)；验收输出与页面截图在 `evidence/`。
 
-## 官网
+## 🌐 官网
 
-官网已独立成仓库 **ZebraWeb**（`gitlab.com/zebra-ops/zebraweb`，本地 `F:/code/zebraops/ZebraWeb`）：
-React + Vite、中英双语、黑白灰四色，产品截图取自本项目演示环境。
+官网独立成仓库 **ZebraWeb**（`gitlab.com/zebra-ops/zebraweb`）：React + Vite、中英双语、黑白灰四色，
+产品截图取自本项目演示环境。品牌基调与设计说明在 ZebraWeb 的 `docs/`。
 
-本仓库里原先那套手写单页（`site/`）已删除；品牌基调与设计说明迁移到 ZebraWeb 的 `docs/`。
-
-## 仓库地图
+## 🗺️ 仓库地图
 
 一共 10 个仓库。按「先看懂、再跑起来、最后看细节」的顺序读：
 
 | # | 仓库 | 职责 | 建议 |
 |---|---|---|---|
-| 1 | **ZebraDemo**（本仓库） | 项目门面 + 一键演示栈（编排 / 种子 / 验收） | 从这里开始：`bash demo/up.sh` |
-| 2 | ZebraAgent | 工具面（37 个 MCP 工具）、控制面 API、小马助手、架构与品牌文档 | 想知道「AI 到底做了哪些事」看这里 |
-| 3 | ZebraAlert | 告警接入与响应：归一化 / 去重 / 抑制 / 路由 / 值班 / 事件聚合 | 告警这条线的全部逻辑 |
-| 4 | ZebraJob | 薄调度内核：cron / interval、多步编排、审批与风险定档 | 定时任务与自愈的执行面 |
-| 5 | ZebraRBAC | 统一权限：组织 / 角色 / 功能点 / 数据范围 | 所有「能不能点」都归它管 |
-| 6 | ZebraCICD | 发布中心与基础设施（Go）：流水线、K8s 工作负载、审计 | 变更从哪里来 |
-| 7 | ZebraRAG | 知识库（FastAPI + pgvector）：文档入库、切片、混合检索 | 问答与 SOP 的底座 |
-| 8 | ZebraGateway | 统一网关（Go）：动态路由、JWT 注入、限流、访问日志 | 所有流量的大门 |
-| 9 | ZebraAdmin | 运维控制台（React + antd）：黑白灰设计体系，菜单由 RBAC 驱动 | 界面在这里 |
-| 10 | ZebraWeb | 官网与系统文档（React + Vite） | 对外形象 |
+| 1 | **zebra-ops**（本仓库） | 项目门面 + 一键演示栈（编排 / 种子 / 验收） | 从这里开始：`bash demo/up.sh` |
+| 2 | [zebra-agent](https://gitlab.com/zebra-ops/zebra-agent) | 工具面（43 个 MCP 工具）、控制面 API、小马助手、架构文档 | 想知道「AI 到底做了哪些事」看这里 |
+| 3 | [zebraalert](https://gitlab.com/zebra-ops/zebraalert) | 告警接入与响应：归一化 / 去重 / 抑制 / 路由 / 值班 / 事件聚合 | 告警这条线的全部逻辑 |
+| 4 | [zebrajob](https://gitlab.com/zebra-ops/zebrajob) | 薄调度内核：cron / interval、多步编排、审批与风险定档 | 定时任务与自愈的执行面 |
+| 5 | [zebra-rbac](https://gitlab.com/zebra-ops/zebra-rbac) | 统一权限：组织 / 角色 / 功能点 / 数据范围 | 所有「能不能点」都归它管 |
+| 6 | [zebra-cicd](https://gitlab.com/zebra-ops/zebra-cicd) | 发布中心与基础设施（Go）：流水线、K8s 工作负载、审计 | 变更从哪里来 |
+| 7 | [zebra-rag](https://gitlab.com/zebra-ops/zebra-rag) | 知识库（FastAPI + pgvector）：文档入库、切片、混合检索 | 问答与 SOP 的底座 |
+| 8 | [zebra-gateway](https://gitlab.com/zebra-ops/zebra-gateway) | 统一网关（Go）：动态路由、JWT 校验、访问日志 | 所有流量的大门 |
+| 9 | [zebra-admin](https://gitlab.com/zebra-ops/zebra-admin) | 运维控制台（React + antd）：黑白灰设计体系，菜单由 RBAC 驱动 | 界面在这里 |
+| 10 | [zebraweb](https://gitlab.com/zebra-ops/zebraweb) | 官网与系统文档（React + Vite） | 对外形象 |
 
-本地对照：`F:/code/ZebraAgent` 与 `F:/code/zebraops/<仓库名>`。
-
-**远端**：主仓在私有 GitLab 组 `zebra-ops`（CI / Runner / 内网访问都在那边）；
-GitHub 是**镜像**，只多一个 remote，不改 origin、不重写历史：
+**远端**：主仓在私有 GitLab 组 `zebra-ops`（CI / Runner / 内网访问都在那边）；GitHub 是**镜像**，
+只多一个 remote，不改 origin、不重写历史：
 
 ```bash
 export GITHUB_OWNER=<用户名或组织>
@@ -175,21 +159,25 @@ bash scripts/push-to-github.sh     # 全部；也可只推一个：bash scripts/
 脚本做的事：GitHub 上没有就建（带简介）、有就复用；然后 `main` + 当前分支 + tags 全推。
 token 只拼进本次 push 的 URL，不写进 `.git/config`。
 
-## 文档导航
+## 📚 文档导航
 
 | 想了解 | 看这里 |
 |---|---|
-| 整体架构与技术选型 | `ZebraAgent/docs/ARCHITECTURE.md` |
-| 平台里到底有哪些 AI 能力、边界在哪 | `ZebraAgent/docs/AI-NATIVE.md` |
-| 怎么运行、怎么排障、运维约定 | `ZebraAgent/docs/OPERATIONS.md` |
-| 后续规划与复基线 | `ZebraAgent/docs/ROADMAP.md` |
+| 整体架构与技术选型 | `zebra-agent/docs/ARCHITECTURE.md` |
+| 平台里到底有哪些 AI 能力、边界在哪 | `zebra-agent/docs/AI-NATIVE.md` |
+| 怎么运行、怎么排障、运维约定 | `zebra-agent/docs/OPERATIONS.md` |
+| 后续规划与复基线 | `zebra-agent/docs/ROADMAP.md` |
 | 演示栈怎么用 / 怎么改 | `demo/README.md` |
 | 演示栈怎么做的、踩过哪些坑 | `demo/MAKING-OF.md` |
 | 怎么镜像到 GitHub / 推送前清理了什么 | `docs/GITHUB.md` |
 
-## 边界（别拿它当生产）
+## ⚠️ 边界（别拿它当生产）
 
 - 演示栈**不连**真 Jenkins / Harbor / K8s，发布类操作会明确报错而不是静默成功。
 - 模型是桩：embedding 只反映字面重合，不能用来评估检索质量。
 - 演示数据（项目 / 应用 / 任务）是造的，不指向真实仓库。
 - 所有口令、JWT secret、内部令牌都是演示假值，写在 compose 默认值与 `.env.demo.example` 里。
+
+## 📄 License
+
+[Apache-2.0](./LICENSE)，署名见 [NOTICE](./NOTICE)。
