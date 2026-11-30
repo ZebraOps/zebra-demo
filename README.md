@@ -163,6 +163,7 @@ token 只拼进本次 push 的 URL，不写进 `.git/config`。
 
 | 想了解 | 看这里 |
 |---|---|
+| **全平台文档规划（索引 / 优先级 / 缺口）** | `docs/DOCS-PLAN.md` |
 | 整体架构与技术选型 | `zebra-agent/docs/ARCHITECTURE.md` |
 | 平台里到底有哪些 AI 能力、边界在哪 | `zebra-agent/docs/AI-NATIVE.md` |
 | 怎么运行、怎么排障、运维约定 | `zebra-agent/docs/OPERATIONS.md` |
