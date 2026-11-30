@@ -5,6 +5,7 @@
 > **里程碑：M1（开源就绪）已完成**：SECURITY / CONTRIBUTING（总纲+各仓短版）/ CODE_OF_CONDUCT / CHANGELOG（10 仓）/ API 索引 / 快速开始。
 > **里程碑：M2（可交付）已完成**：用户手册 / 部署 / 升级迁移 / 备份恢复 / 排障 / 配置参考 / 数据模型。
 > **里程碑：M3（商业化）已完成**：SLO / 服务目录 / 报价 / SLA+交付清单 / 隐私 / DPA / 商标政策。
+> **文档规划全部完成**：42 项清单已全部覆盖（Release Notes 为按发版填充的流程+模板）。
 
 ## 0. 为什么需要这份规划
 
@@ -46,11 +47,11 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 |---|---|---|---|---|
 | 7 | 部署指南（开发栈 / 演示栈 / 生产） | `zebra-ops/docs/operations/deploy.md` | P0 | ✅（operations/deploy.md） |
 | 8 | 配置参考 Reference | 各仓 `docs/configuration.md` + `zebra-ops/docs/operations/config.md` | P1 | ✅（operations/config.md + 各仓 docs/configuration.md） |
-| 9 | 运维 Runbook / 巡检 SOP | `zebra-agent/docs/OPERATIONS.md`（扩） | P1 | 🟡 |
+| 9 | 运维 Runbook / 巡检 SOP | `zebra-ops/docs/operations/runbook.md` | P1 | ✅ |
 | 10 | 升级 / 迁移指南 | `zebra-ops/docs/operations/upgrade.md` | P1 | ✅（operations/upgrade.md） |
 | 11 | 备份与恢复 / 灾备 | `zebra-ops/docs/operations/backup-restore.md` | P1 | ✅（operations/backup-restore.md） |
 | 12 | 故障排查 Troubleshooting | `zebra-ops/docs/operations/troubleshooting.md` | P1 | ✅（operations/troubleshooting.md） |
-| 13 | 容量规划 / 性能调优 | `zebra-ops/docs/operations/capacity.md` | P2 | ❌ |
+| 13 | 容量规划 / 性能调优 | `zebra-ops/docs/operations/capacity.md` | P2 | ✅（operations/capacity.md） |
 | 14 | SLA / SLO | `zebra-ops/docs/operations/slo.md` | P1 | ✅（operations/slo.md；合同级见 commercial/sla.md） |
 
 ### L3 开发
@@ -61,7 +62,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 17 | 系统地图 / 服务拓扑 | `zebra-agent/docs/SYSTEM-MAP.md` | P1 | ✅ |
 | 18 | API 参考（统一索引 + 各服务 OpenAPI） | `zebra-ops/docs/api/README.md` + 各仓 swag | P0 | ✅（索引已建，各服务 swag 按需生成） |
 | 19 | 数据模型 / Schema | 各仓 `docs/schema.md`（cicd 19 表、rbac 19 模型…） | P1 | ✅（data-model.md 汇总 + 各仓 docs/schema.md） |
-| 20 | 开发指南 / 本地环境 | `zebra-ops/docs/development.md` | P1 | 🟡 |
+| 20 | 开发指南 / 本地环境 | `zebra-ops/docs/development.md` | P1 | ✅（docs/development.md） |
 | 21 | ADR 架构决策记录 | `zebra-agent/docs/adr/` | P2 | ✅（docs/adr/ 索引+模板+5 条） |
 | 22 | 代码规范 | `zebra-ops/docs/coding-standards.md` | P2 | ✅（docs/coding-standards.md） |
 | 23 | RAG 架构 | `zebra-agent/docs/RAG-ARCHITECTURE.md` | P1 | ✅ |
@@ -77,7 +78,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 29 | **CONTRIBUTING** | `zebra-ops/CONTRIBUTING.md` + 各仓 `CONTRIBUTING.md`（短） | **P0** | ✅（总纲 + 各仓短版） |
 | 30 | **CODE_OF_CONDUCT** | `zebra-ops/CODE_OF_CONDUCT.md` | **P0** | ✅ |
 | 31 | **CHANGELOG** | 各仓 `CHANGELOG.md`（Keep a Changelog 格式） | **P0** | ✅（10 仓起始版已建） |
-| 32 | Release Notes | 各仓 Release 页 / `zebra-ops/docs/release-notes/` | P1 | ❌ |
+| 32 | Release Notes | 各仓 Release 页 / `zebra-ops/docs/release-notes/` | P1 | ✅（docs/release-notes/ 流程+模板，按发版填） |
 | 33 | 商标 / 品牌使用政策 TRADEMARK | `zebra-ops/TRADEMARK.md` | P1 | ✅（TRADEMARK.md） |
 | 34 | 版本约定（SemVer） | `zebra-ops/docs/versioning.md` | P2 | ✅（docs/versioning.md） |
 | 35 | 治理 GOVERNANCE（可选） | `zebra-ops/GOVERNANCE.md` | P2 | ✅（GOVERNANCE.md） |
