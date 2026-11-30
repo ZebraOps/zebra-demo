@@ -44,7 +44,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | # | 文档 | 位置 | 优先级 | 状态 |
 |---|---|---|---|---|
 | 7 | 部署指南（开发栈 / 演示栈 / 生产） | `zebra-ops/docs/operations/deploy.md` | P0 | ✅（operations/deploy.md） |
-| 8 | 配置参考 Reference | 各仓 `docs/configuration.md` + `zebra-ops/docs/operations/config.md` | P1 | ✅（operations/config.md） |
+| 8 | 配置参考 Reference | 各仓 `docs/configuration.md` + `zebra-ops/docs/operations/config.md` | P1 | ✅（operations/config.md + 各仓 docs/configuration.md） |
 | 9 | 运维 Runbook / 巡检 SOP | `zebra-agent/docs/OPERATIONS.md`（扩） | P1 | 🟡 |
 | 10 | 升级 / 迁移指南 | `zebra-ops/docs/operations/upgrade.md` | P1 | ✅（operations/upgrade.md） |
 | 11 | 备份与恢复 / 灾备 | `zebra-ops/docs/operations/backup-restore.md` | P1 | ✅（operations/backup-restore.md） |
@@ -59,7 +59,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 16 | AI Native 设计 | `zebra-agent/docs/AI-NATIVE.md` | P0 | ✅ |
 | 17 | 系统地图 / 服务拓扑 | `zebra-agent/docs/SYSTEM-MAP.md` | P1 | ✅ |
 | 18 | API 参考（统一索引 + 各服务 OpenAPI） | `zebra-ops/docs/api/README.md` + 各仓 swag | P0 | ✅（索引已建，各服务 swag 按需生成） |
-| 19 | 数据模型 / Schema | 各仓 `docs/schema.md`（cicd 19 表、rbac 19 模型…） | P1 | ✅（data-model.md 汇总） |
+| 19 | 数据模型 / Schema | 各仓 `docs/schema.md`（cicd 19 表、rbac 19 模型…） | P1 | ✅（data-model.md 汇总 + 各仓 docs/schema.md） |
 | 20 | 开发指南 / 本地环境 | `zebra-ops/docs/development.md` | P1 | 🟡 |
 | 21 | ADR 架构决策记录 | `zebra-agent/docs/adr/` | P2 | 🟡（plans/specs 有雏形） |
 | 22 | 代码规范 | `zebra-ops/docs/coding-standards.md` | P2 | ❌ |
