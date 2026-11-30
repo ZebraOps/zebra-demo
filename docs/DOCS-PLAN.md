@@ -2,7 +2,7 @@
 
 > 全平台文档的**总纲**，统一在 `zebra-ops` 仓库维护。其他仓库的文档以本规划为索引，避免散、缺、过时。
 > 最后更新：2026-11-30 · 适用范围：全部 10 个仓库
-> **里程碑：M1（开源就绪）已完成** —— SECURITY / CONTRIBUTING / CODE_OF_CONDUCT / CHANGELOG（10 仓）/ API 索引 / 快速开始 均已落地。
+> **里程碑：M1（开源就绪）已完成** —— SECURITY / CONTRIBUTING（总纲 + 各仓短版）/ CODE_OF_CONDUCT / CHANGELOG（10 仓）/ API 索引 / 快速开始 均已落地。
 
 ## 0. 为什么需要这份规划
 
@@ -71,8 +71,8 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | # | 文档 | 位置 | 优先级 | 状态 |
 |---|---|---|---|---|
 | 27 | LICENSE | 各仓根（Apache-2.0） | P0 | ✅ |
-| 28 | **SECURITY / 漏洞披露** | `zebra-ops/SECURITY.md` + 各仓 `SECURITY.md`（短，指总纲） | **P0** | ✅（总纲已建；各仓短版待补） |
-| 29 | **CONTRIBUTING** | `zebra-ops/CONTRIBUTING.md` + 各仓 `CONTRIBUTING.md`（短） | **P0** | ✅（总纲已建；各仓短版待补） |
+| 28 | **SECURITY / 漏洞披露** | `zebra-ops/SECURITY.md` + 各仓 `SECURITY.md`（短，指总纲） | **P0** | ✅（总纲 + 各仓短版） |
+| 29 | **CONTRIBUTING** | `zebra-ops/CONTRIBUTING.md` + 各仓 `CONTRIBUTING.md`（短） | **P0** | ✅（总纲 + 各仓短版） |
 | 30 | **CODE_OF_CONDUCT** | `zebra-ops/CODE_OF_CONDUCT.md` | **P0** | ✅ |
 | 31 | **CHANGELOG** | 各仓 `CHANGELOG.md`（Keep a Changelog 格式） | **P0** | ✅（10 仓起始版已建） |
 | 32 | Release Notes | 各仓 Release 页 / `zebra-ops/docs/release-notes/` | P1 | ❌ |
