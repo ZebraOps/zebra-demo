@@ -87,7 +87,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | # | 文档 | 位置 | 优先级 | 状态 |
 |---|---|---|---|---|
 | 37 | 服务目录（咨询/定制/部署/支持） | `zebra-ops/docs/commercial/services.md` | P1 | ✅（commercial/services.md） |
-| 38 | 报价 / 计费说明 | `zebra-ops/docs/commercial/pricing.md`（可私有） | P1 | ✅（commercial/pricing.md，建议不公开） |
+| 38 | 报价 / 计费说明 | 本地私有，**不入库**（见 `.gitignore`） | P1 | 🟡（本地维护，不公开） |
 | 39 | SLA 合同模板 / 交付清单 | `zebra-ops/docs/commercial/sla.md` | P2 | ✅（commercial/sla.md，模板） |
 | 40 | 隐私政策 Privacy | `zebra-ops/docs/legal/privacy.md` | P1 | ✅（legal/privacy.md，模板） |
 | 41 | 数据处理协议 DPA | `zebra-ops/docs/legal/dpa.md` | P2 | ✅（legal/dpa.md，模板） |
