@@ -37,9 +37,9 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 1 | README（各仓门面） | 各仓根 | P0 | ✅ |
 | 2 | 快速开始 / Quickstart | `zebra-ops/docs/user-guide/quickstart.md` | P0 | ✅ |
 | 3 | 用户手册 / User Guide（按模块：告警/发布/知识库/小马…） | `zebra-ops/docs/user-guide/` | P1 | ✅（docs/user-guide/） |
-| 4 | FAQ | `zebra-ops/docs/user-guide/faq.md` | P2 | ❌ |
-| 5 | 术语表 Glossary | `zebra-ops/docs/glossary.md` | P2 | ❌ |
-| 6 | 错误码手册 | 各仓 `docs/errors.md`（gateway 已有表） | P2 | 🟡 |
+| 4 | FAQ | `zebra-ops/docs/user-guide/faq.md` | P2 | ✅ |
+| 5 | 术语表 Glossary | `zebra-ops/docs/glossary.md` | P2 | ✅（docs/glossary.md） |
+| 6 | 错误码手册 | 各仓 `docs/errors.md`（gateway 已有表） | P2 | ✅（zebra-ops/docs/errors.md + 各仓 docs/errors.md） |
 
 ### L2 部署 / 运维
 | # | 文档 | 位置 | 优先级 | 状态 |
@@ -62,8 +62,8 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 18 | API 参考（统一索引 + 各服务 OpenAPI） | `zebra-ops/docs/api/README.md` + 各仓 swag | P0 | ✅（索引已建，各服务 swag 按需生成） |
 | 19 | 数据模型 / Schema | 各仓 `docs/schema.md`（cicd 19 表、rbac 19 模型…） | P1 | ✅（data-model.md 汇总 + 各仓 docs/schema.md） |
 | 20 | 开发指南 / 本地环境 | `zebra-ops/docs/development.md` | P1 | 🟡 |
-| 21 | ADR 架构决策记录 | `zebra-agent/docs/adr/` | P2 | 🟡（plans/specs 有雏形） |
-| 22 | 代码规范 | `zebra-ops/docs/coding-standards.md` | P2 | ❌ |
+| 21 | ADR 架构决策记录 | `zebra-agent/docs/adr/` | P2 | ✅（docs/adr/ 索引+模板+5 条） |
+| 22 | 代码规范 | `zebra-ops/docs/coding-standards.md` | P2 | ✅（docs/coding-standards.md） |
 | 23 | RAG 架构 | `zebra-agent/docs/RAG-ARCHITECTURE.md` | P1 | ✅ |
 | 24 | 测试策略 | `zebra-agent/docs/TESTING.md` | P1 | ✅ |
 | 25 | 问题登记 KNOWN-ISSUES | `zebra-agent/docs/known-issues/` | P1 | ✅ |
@@ -79,8 +79,8 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 31 | **CHANGELOG** | 各仓 `CHANGELOG.md`（Keep a Changelog 格式） | **P0** | ✅（10 仓起始版已建） |
 | 32 | Release Notes | 各仓 Release 页 / `zebra-ops/docs/release-notes/` | P1 | ❌ |
 | 33 | 商标 / 品牌使用政策 TRADEMARK | `zebra-ops/TRADEMARK.md` | P1 | ✅（TRADEMARK.md） |
-| 34 | 版本约定（SemVer） | `zebra-ops/docs/versioning.md` | P2 | ❌ |
-| 35 | 治理 GOVERNANCE（可选） | `zebra-ops/GOVERNANCE.md` | P2 | ❌ |
+| 34 | 版本约定（SemVer） | `zebra-ops/docs/versioning.md` | P2 | ✅（docs/versioning.md） |
+| 35 | 治理 GOVERNANCE（可选） | `zebra-ops/GOVERNANCE.md` | P2 | ✅（GOVERNANCE.md） |
 | 36 | 镜像到 GitHub 说明 | `zebra-ops/docs/GITHUB.md` | P1 | ✅ |
 
 ### L5 商业 / 法务
