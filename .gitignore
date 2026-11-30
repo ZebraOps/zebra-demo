@@ -6,6 +6,3 @@
 
 # 说明：demo/web/dist 是**故意入库**的预构建前端快照 —— 这样 demo/up.sh 不需要
 # node/npm 就能起完整演示。改了 ZebraAdmin 之后跑 `bash demo/build-web.sh` 重新出包再提交。
-
-# 报价属内部商业信息，不入公开仓库
-docs/commercial/pricing.md
