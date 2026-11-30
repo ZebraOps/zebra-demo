@@ -167,6 +167,7 @@ token 只拼进本次 push 的 URL，不写进 `.git/config`。
 | 用户手册（按菜单模块） | `docs/user-guide/` |
 | 部署 / 升级 / 备份 / 排障 / 配置 | `docs/operations/` |
 | 数据模型 | `docs/data-model.md` |
+| 商业化 / 法务（服务目录 / 报价 / SLA / 隐私 / 商标） | `docs/commercial/`、`docs/legal/`、`TRADEMARK.md` |
 | 整体架构与技术选型 | `zebra-agent/docs/ARCHITECTURE.md` |
 | 平台里到底有哪些 AI 能力、边界在哪 | `zebra-agent/docs/AI-NATIVE.md` |
 | 怎么运行、怎么排障、运维约定 | `zebra-agent/docs/OPERATIONS.md` |
