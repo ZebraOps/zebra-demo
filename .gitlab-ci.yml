@@ -1,0 +1,30 @@
+# ZebraOps（门面/演示栈）CI：校验演示 compose 可解析、Shell 脚本语法正确。
+# 本仓库只有编排与文档，没有需要编译的业务代码。
+stages:
+  - verify
+
+default:
+  retry: 2
+
+validate:
+  stage: verify
+  image: python:3.11-slim
+  script:
+    - python -V
+    - pip install -q pyyaml
+    - |
+      python - <<'PY'
+      import glob, sys, yaml
+      bad = 0
+      files = glob.glob("demo/*.yml") + glob.glob("demo/*.yaml")
+      if not files:
+          print("no compose files found")
+      for f in files:
+          try:
+              yaml.safe_load(open(f, encoding="utf-8"))
+              print("ok ", f)
+          except Exception as e:
+              print("ERR", f, e); bad += 1
+      sys.exit(1 if bad else 0)
+      PY
+    - bash -n demo/up.sh demo/verify.sh demo/build-web.sh scripts/push-to-github.sh
