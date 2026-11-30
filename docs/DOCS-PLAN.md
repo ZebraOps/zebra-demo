@@ -2,6 +2,7 @@
 
 > 全平台文档的**总纲**，统一在 `zebra-ops` 仓库维护。其他仓库的文档以本规划为索引，避免散、缺、过时。
 > 最后更新：2026-11-30 · 适用范围：全部 10 个仓库
+> **里程碑：M1（开源就绪）已完成** —— SECURITY / CONTRIBUTING / CODE_OF_CONDUCT / CHANGELOG（10 仓）/ API 索引 / 快速开始 均已落地。
 
 ## 0. 为什么需要这份规划
 
@@ -32,7 +33,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | # | 文档 | 位置 | 优先级 | 状态 |
 |---|---|---|---|---|
 | 1 | README（各仓门面） | 各仓根 | P0 | ✅ |
-| 2 | 快速开始 / Quickstart | `zebra-ops/docs/user-guide/quickstart.md` | P0 | 🟡（demo 有，缺用户视角） |
+| 2 | 快速开始 / Quickstart | `zebra-ops/docs/user-guide/quickstart.md` | P0 | ✅ |
 | 3 | 用户手册 / User Guide（按模块：告警/发布/知识库/小马…） | `zebra-ops/docs/user-guide/` | P1 | ❌ |
 | 4 | FAQ | `zebra-ops/docs/user-guide/faq.md` | P2 | ❌ |
 | 5 | 术语表 Glossary | `zebra-ops/docs/glossary.md` | P2 | ❌ |
@@ -56,7 +57,7 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | 15 | 架构设计 Architecture | `zebra-agent/docs/ARCHITECTURE.md` | P0 | ✅ |
 | 16 | AI Native 设计 | `zebra-agent/docs/AI-NATIVE.md` | P0 | ✅ |
 | 17 | 系统地图 / 服务拓扑 | `zebra-agent/docs/SYSTEM-MAP.md` | P1 | ✅ |
-| 18 | API 参考（统一索引 + 各服务 OpenAPI） | `zebra-ops/docs/api/` + 各仓 swag | P0 | 🟡 |
+| 18 | API 参考（统一索引 + 各服务 OpenAPI） | `zebra-ops/docs/api/README.md` + 各仓 swag | P0 | ✅（索引已建，各服务 swag 按需生成） |
 | 19 | 数据模型 / Schema | 各仓 `docs/schema.md`（cicd 19 表、rbac 19 模型…） | P1 | 🟡 |
 | 20 | 开发指南 / 本地环境 | `zebra-ops/docs/development.md` | P1 | 🟡 |
 | 21 | ADR 架构决策记录 | `zebra-agent/docs/adr/` | P2 | 🟡（plans/specs 有雏形） |
@@ -70,10 +71,10 @@ ZebraOps 是「开源核心 + 商业服务」的专业系统。一套专业系�
 | # | 文档 | 位置 | 优先级 | 状态 |
 |---|---|---|---|---|
 | 27 | LICENSE | 各仓根（Apache-2.0） | P0 | ✅ |
-| 28 | **SECURITY / 漏洞披露** | `zebra-ops/SECURITY.md` + 各仓 `SECURITY.md`（短，指总纲） | **P0** | ❌ |
-| 29 | **CONTRIBUTING** | `zebra-ops/CONTRIBUTING.md` + 各仓 `CONTRIBUTING.md`（短） | **P0** | ❌ |
-| 30 | **CODE_OF_CONDUCT** | `zebra-ops/CODE_OF_CONDUCT.md` | **P0** | ❌ |
-| 31 | **CHANGELOG** | 各仓 `CHANGELOG.md`（Keep a Changelog 格式） | **P0** | ❌ |
+| 28 | **SECURITY / 漏洞披露** | `zebra-ops/SECURITY.md` + 各仓 `SECURITY.md`（短，指总纲） | **P0** | ✅（总纲已建；各仓短版待补） |
+| 29 | **CONTRIBUTING** | `zebra-ops/CONTRIBUTING.md` + 各仓 `CONTRIBUTING.md`（短） | **P0** | ✅（总纲已建；各仓短版待补） |
+| 30 | **CODE_OF_CONDUCT** | `zebra-ops/CODE_OF_CONDUCT.md` | **P0** | ✅ |
+| 31 | **CHANGELOG** | 各仓 `CHANGELOG.md`（Keep a Changelog 格式） | **P0** | ✅（10 仓起始版已建） |
 | 32 | Release Notes | 各仓 Release 页 / `zebra-ops/docs/release-notes/` | P1 | ❌ |
 | 33 | 商标 / 品牌使用政策 TRADEMARK | `zebra-ops/TRADEMARK.md` | P1 | ❌ |
 | 34 | 版本约定（SemVer） | `zebra-ops/docs/versioning.md` | P2 | ❌ |
