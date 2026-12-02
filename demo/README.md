@@ -74,7 +74,9 @@ RAG 的 `OPENAI_API_BASE` / `LLM_API_ENDPOINT` 也指向它。
 ## 验收
 
 ```bash
-bash demo/verify.sh            # 逐条跑：health / 登录 / authorization / applications / 小马 / 前端
+bash demo/verify.sh            # 13 段：health / 登录 / 权限 / 发布中心 / 小马 / 前端 /
+                               #       告警链路 / 接入向导 / 噪声静默 / 节假日批量 / 并发组 / 调度状态
+python scripts/demo_flow.py    # 故事线演练：接入 → 降噪 → 并发编排（--keep 保留数据）
 ```
 
 > 做过什么、失败时什么样、为什么这么修，全在 [MAKING-OF.md](MAKING-OF.md)；

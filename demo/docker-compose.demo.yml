@@ -91,6 +91,25 @@ services:
       retries: 10
     networks: [demo-net]
 
+  # ------------------------------------------------ 慢端点（验收并发组用）
+  slow:
+    build:
+      context: .
+      dockerfile: Dockerfile.slow
+    image: demo-slow:local
+    container_name: demo-slow
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      SLOW_PORT: "5133"
+      SLOW_DELAY: "1.0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',5133),3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [demo-net]
+
   # ------------------------------------------------------------- 网关 5121
   gateway:
     build:

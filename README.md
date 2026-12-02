@@ -46,7 +46,8 @@ AI 助手、审计」放在一个入口里，且所有 AI 动作都受 RBAC 与�
 | demo-job | 5128 | 定时与编排：条件、验证、人工审批（含启动时自动建 3 条标准任务） |
 | demo-postgres / demo-redis | 55432 / 56379 | PG（七个库）+ Redis |
 
-验收（`bash demo/verify.sh`）覆盖：各服务 `/health`（5121–5128 全 200）、前端（8080/login 200）、
+验收（`bash demo/verify.sh          # 全部通过才 exit 0；写进去的数据会自己回收
+python scripts/demo_flow.py  # 5 分钟故事线：接入 → 降噪 → 并发编排（可用 --keep 留着看页面）`）覆盖：各服务 `/health`（5121–5128 全 200）、前端（8080/login 200）、
 告警链路（接入告警 → id=N，级别 P1）、调度器（任务数=3：探测 tick / 升级扫描 / 每日摘要）。
 
 > 两个已修的坑：① 网关会剥掉前缀——`/alert/health` 转发成 `/health`，所以 ZebraAlert / ZebraJob
@@ -106,7 +107,8 @@ bash demo/up.sh
 
 打开 <http://127.0.0.1:8080>，用 **admin / demo-admin-2026** 登录。
 
-验收（逐条跑：health / 登录 / 权限 / 发布中心数据 / 控制面 / 小马 / 前端）：
+验收（13 段：health / 登录 / 权限 / 发布中心 / 小马 / 前端 / 告警链路 / 接入向导 / 噪声静默 /
+节假日批量 / 编排并发组 / 调度状态）：
 
 ```bash
 bash demo/verify.sh

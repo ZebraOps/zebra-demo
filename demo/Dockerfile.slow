@@ -1,0 +1,9 @@
+# 慢端点镜像：只为了在演示栈里量出「并发组」的收益。
+# 不引任何依赖，纯粹 sleep 后回 200。
+FROM docker.m.daocloud.io/library/python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
+WORKDIR /app
+COPY slow_endpoint.py /app/slow_endpoint.py
+
+CMD ["python", "/app/slow_endpoint.py"]
