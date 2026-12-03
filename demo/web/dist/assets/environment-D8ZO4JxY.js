@@ -1,0 +1,1 @@
+import{h as e}from"./index-B-y3xLw0.js";const o=n=>e.get("/cicd/api/environments",n),c=n=>e.post("/cicd/api/environments",n),s=(n,t)=>e.put(`/cicd/api/environments/${n}`,t),r=n=>e.delete(`/cicd/api/environments/${n}`);export{c,r as d,o as f,s as u};

@@ -1,1 +1,0 @@
-import{a as o}from"./index-CwS7e7fZ.js";function u(){const s=o(e=>{var r;return(r=e.userInfo)==null?void 0:r.permissions});return{hasComp:e=>{var r;return s?s.all?!0:((r=s.components)==null?void 0:r[e])===!0:!1}}}export{u};

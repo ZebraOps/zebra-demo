@@ -1,1 +1,0 @@
-import{c as o}from"./vendor-utils-BR3k2bWa.js";const s=o((e,i)=>({open:!1,setOpen:n=>e({open:n}),toggle:()=>e(n=>({open:!n.open})),pendingDiagnosis:null,setPendingDiagnosis:n=>{e({pendingDiagnosis:n}),n&&i().setOpen(!0)},inlineEl:null,setInlineEl:n=>e({inlineEl:n})}));export{s as u};

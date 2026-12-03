@@ -1,1 +1,0 @@
-import{h as e}from"./index-BjackoYu.js";const m=a=>e.get("/cicd/api/param-templates",a),c=a=>e.post("/cicd/api/param-templates",a),s=(a,t)=>e.put(`/cicd/api/param-templates/${a}`,t),r=a=>e.delete(`/cicd/api/param-templates/${a}`);export{c,r as d,m as f,s as u};
