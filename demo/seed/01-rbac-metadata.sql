@@ -555,8 +555,6 @@ INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (142, 2, 11, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (143, 2, 15, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (144, 2, 144, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
-INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (145, 2, 145, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
-INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (146, 2, 146, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (147, 2, 152, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (148, 2, 153, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (149, 2, 12, '2026-11-15T15:21:09.407944', '2026-11-15T15:21:09.407944') ON CONFLICT DO NOTHING;
@@ -570,9 +568,6 @@ INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (157, 2, 157, '2026-11-15T15:24:00.185798', '2026-11-15T15:24:00.185798') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (158, 2, 158, '2026-11-15T15:24:00.185798', '2026-11-15T15:24:00.185798') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (159, 2, 161, '2026-11-15T15:24:00.185798', '2026-11-15T15:24:00.185798') ON CONFLICT DO NOTHING;
-INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (160, 2, 155, '2026-11-15T15:24:21.097526', '2026-11-15T15:24:21.097526') ON CONFLICT DO NOTHING;
-INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (161, 2, 159, '2026-11-15T15:24:21.097526', '2026-11-15T15:24:21.097526') ON CONFLICT DO NOTHING;
-INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (162, 2, 160, '2026-11-15T15:24:21.097526', '2026-11-15T15:24:21.097526') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (163, 2, 237, '2026-11-15T19:45:42.501095', '2026-11-15T19:45:42.501095') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (164, 2, 240, '2026-11-15T19:45:42.501095', '2026-11-15T19:45:42.501095') ON CONFLICT DO NOTHING;
 INSERT INTO public."role_functions" ("id", "role_id", "func_id", "ctime", "utime") VALUES (165, 2, 242, '2026-11-15T19:45:42.501095', '2026-11-15T19:45:42.501095') ON CONFLICT DO NOTHING;
