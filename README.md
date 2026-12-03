@@ -10,6 +10,22 @@
 > 业务代码**不在这里**。本仓库只包含编排（compose / Dockerfile / 种子数据 / 验收脚本）与文档，
 > 构建时从同级的服务源码仓库取代码。
 
+<!-- zebra-platform-map: 各仓库同一份，改一处要跟着改其余 9 个 -->
+> **ZebraOps 平台的一个服务。** 官网 <https://web.zops.org.cn> · 系统文档 <https://web.zops.org.cn/docs.html> · 一条命令起全套演示见 [ZebraDemo](https://gitlab.com/zebra-ops/zebraops)
+
+| 服务 | 职责 | 端口 |
+| --- | --- | --- |
+| [ZebraGateway](https://gitlab.com/zebra-ops/zebra-gateway) | 唯一入口：JWT 认证、动态路由、白名单、访问日志 | 4121 |
+| [ZebraRBAC](https://gitlab.com/zebra-ops/zebra-rbac) | 用户 / 部门 / 角色 / 权限点 / 菜单树 | 4122 |
+| [ZebraCICD](https://gitlab.com/zebra-ops/zebra-cicd) | 应用、构建、发布、K8s 集群与主机 | 4123 |
+| [ZebraRAG](https://gitlab.com/zebra-ops/zebra-rag) | 知识库、切片、检索、评测 | 4124 |
+| [ZebraAgent](https://gitlab.com/zebra-ops/zebra-agent) | 智能体、MCP 工具面、小马助手 | 4125 |
+| [ZebraAlert](https://gitlab.com/zebra-ops/zebraalert) | 告警接入、归一、降噪、值班、事件 | 4127 |
+| [ZebraJob](https://gitlab.com/zebra-ops/zebrajob) | 调度内核、多步编排、审批、重试 | 4128 |
+| [ZebraAdmin](https://gitlab.com/zebra-ops/zebra-admin) | 控制台（React，唯一前端） | 4120 |
+| [ZebraWeb](https://gitlab.com/zebra-ops/zebraweb) | 官网（静态单页，双语） | 5173 |
+| [**ZebraDemo**](https://gitlab.com/zebra-ops/zebraops) | 演示栈编排 + 项目总览 | 8080 |
+
 ## 🧭 这是什么
 
 ZebraOps 是一个面向 DevOps / SRE 的**一体化运维平台**：把「权限、发布、基础设施、知识库、
@@ -178,6 +194,19 @@ token 只拼进本次 push 的 URL，不写进 `.git/config`。
 | 演示栈怎么做的、踩过哪些坑 | `demo/MAKING-OF.md` |
 | 怎么镜像到 GitHub / 推送前清理了什么 | `docs/GITHUB.md` |
 
+
+## ✅ 验收
+
+一条命令跑完 16 项断言，逐条打印 OK / FAIL，**只在最后统一判退出码**（早期版本在第 7 段就 exit，
+后面追加的告警、调度检查从来没真正生效过）：
+
+```bash
+bash demo/verify.sh                 # 默认口令 demo-admin-2026
+bash demo/verify.sh '<admin口令>'    # 或显式传
+```
+
+脚本自己收尾：建过的任务、节假日会删掉，重复跑不会堆垃圾；能「量」的绝不「看」——
+并发组比 `duration_ms`，而不是只看接口返回 200。
 ## ⚠️ 边界（别拿它当生产）
 
 - 演示栈**不连**真 Jenkins / Harbor / K8s，发布类操作会明确报错而不是静默成功。
