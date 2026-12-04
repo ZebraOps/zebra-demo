@@ -10,20 +10,20 @@ This repository is the **front door of ZebraOps**: a project overview plus a dem
 > Business code is **not here**. This repo holds only orchestration (Compose / Dockerfile / seed data / verification script) and docs; images build from the sibling service repositories.
 
 <!-- zebra-platform-map: identical in all 10 repos; change one, change them all -->
-> **One service of the ZebraOps platform.** Website <https://web.zops.org.cn> · Docs <https://web.zops.org.cn/docs.html> · One-command full demo: [ZebraDemo](https://gitlab.com/zebra-ops/zebraops)
+> **One service of the ZebraOps platform.** Website <https://web.zops.org.cn> · Docs <https://web.zops.org.cn/docs.html> · One-command full demo: [ZebraDemo](https://github.com/ZebraOps/zebra-demo)
 
 | Service | Responsibility | Port |
 | --- | --- | --- |
-| [ZebraGateway](https://gitlab.com/zebra-ops/zebra-gateway) | Single entry: JWT auth, dynamic routes, allowlist, access log | 4121 |
-| [ZebraRBAC](https://gitlab.com/zebra-ops/zebra-rbac) | Users, departments, roles, permission points, menu tree | 4122 |
-| [ZebraCICD](https://gitlab.com/zebra-ops/zebra-cicd) | Applications, builds, releases, K8s clusters and hosts | 4123 |
-| [ZebraRAG](https://gitlab.com/zebra-ops/zebra-rag) | Knowledge base, chunking, retrieval, evaluation | 4124 |
-| [ZebraAgent](https://gitlab.com/zebra-ops/zebra-agent) | Agent, MCP tool surface, XiaoMa assistant | 4125 |
-| [ZebraAlert](https://gitlab.com/zebra-ops/zebraalert) | Alert ingest, normalize, noise control, on-call, incidents | 4127 |
-| [ZebraJob](https://gitlab.com/zebra-ops/zebrajob) | Scheduler kernel, multi-step orchestration, approvals, retries | 4128 |
-| [ZebraAdmin](https://gitlab.com/zebra-ops/zebra-admin) | Web console (React, the only frontend) | 4120 |
-| [ZebraWeb](https://gitlab.com/zebra-ops/zebraweb) | Website (static single page, bilingual) | 5173 |
-| [**ZebraDemo**](https://gitlab.com/zebra-ops/zebraops) | Demo stack orchestration + project overview | 8080 |
+| [ZebraGateway](https://github.com/ZebraOps/zebra-gateway) | Single entry: JWT auth, dynamic routes, allowlist, access log | 4121 |
+| [ZebraRBAC](https://github.com/ZebraOps/zebra-rbac) | Users, departments, roles, permission points, menu tree | 4122 |
+| [ZebraCICD](https://github.com/ZebraOps/zebra-cicd) | Applications, builds, releases, K8s clusters and hosts | 4123 |
+| [ZebraRAG](https://github.com/ZebraOps/zebra-rag) | Knowledge base, chunking, retrieval, evaluation | 4124 |
+| [ZebraAgent](https://github.com/ZebraOps/zebra-agent) | Agent, MCP tool surface, XiaoMa assistant | 4125 |
+| [ZebraAlert](https://github.com/ZebraOps/zebraalert) | Alert ingest, normalize, noise control, on-call, incidents | 4127 |
+| [ZebraJob](https://github.com/ZebraOps/zebrajob) | Scheduler kernel, multi-step orchestration, approvals, retries | 4128 |
+| [ZebraAdmin](https://github.com/ZebraOps/zebra-admin) | Web console (React, the only frontend) | 4120 |
+| [ZebraWeb](https://github.com/ZebraOps/zebraweb) | Website (static single page, bilingual) | 5173 |
+| [**ZebraDemo**](https://github.com/ZebraOps/zebra-demo) | Demo stack orchestration + project overview | 8080 |
 
 ## 🧭 What ZebraOps is
 
@@ -142,15 +142,15 @@ Ten repositories. Read in order — understand first, run next, detail last:
 | # | Repository | Responsibility | Start here |
 |---|---|---|---|
 | 1 | **zebra-ops** (this repo) | Project front door + one-command demo stack (orchestration / seed / verification) | `bash demo/up.sh` |
-| 2 | [zebra-agent](https://gitlab.com/zebra-ops/zebra-agent) | Tool surface (43 MCP tools), control-plane API, Xiaoma assistant, architecture docs | "What does the AI actually do" |
-| 3 | [zebraalert](https://gitlab.com/zebra-ops/zebraalert) | Alert intake and response: normalization / dedup / suppression / routing / on-call / aggregation | The alert line |
-| 4 | [zebrajob](https://gitlab.com/zebra-ops/zebrajob) | Thin scheduler: cron / interval, multi-step orchestration, approval and risk grading | The execution surface for scheduled tasks and self-healing |
-| 5 | [zebra-rbac](https://gitlab.com/zebra-ops/zebra-rbac) | Unified permissions: organizations / roles / function points / data scopes | Everything "can I click it" goes through here |
-| 6 | [zebra-cicd](https://gitlab.com/zebra-ops/zebra-cicd) | Release center and infrastructure (Go): pipelines, K8s workloads, audit | Where changes come from |
-| 7 | [zebra-rag](https://gitlab.com/zebra-ops/zebra-rag) | Knowledge base (FastAPI + pgvector): ingestion, chunking, hybrid retrieval | The Q&A and SOP foundation |
-| 8 | [zebra-gateway](https://gitlab.com/zebra-ops/zebra-gateway) | Gateway (Go): dynamic routes, JWT validation, access logs | The door all traffic goes through |
-| 9 | [zebra-admin](https://gitlab.com/zebra-ops/zebra-admin) | Operations console (React + antd), black-and-white design system, RBAC-driven menus | The UI |
-| 10 | [zebraweb](https://gitlab.com/zebra-ops/zebraweb) | Public website and system docs (React + Vite) | The public face |
+| 2 | [zebra-agent](https://github.com/ZebraOps/zebra-agent) | Tool surface (43 MCP tools), control-plane API, Xiaoma assistant, architecture docs | "What does the AI actually do" |
+| 3 | [zebraalert](https://github.com/ZebraOps/zebraalert) | Alert intake and response: normalization / dedup / suppression / routing / on-call / aggregation | The alert line |
+| 4 | [zebrajob](https://github.com/ZebraOps/zebrajob) | Thin scheduler: cron / interval, multi-step orchestration, approval and risk grading | The execution surface for scheduled tasks and self-healing |
+| 5 | [zebra-rbac](https://github.com/ZebraOps/zebra-rbac) | Unified permissions: organizations / roles / function points / data scopes | Everything "can I click it" goes through here |
+| 6 | [zebra-cicd](https://github.com/ZebraOps/zebra-cicd) | Release center and infrastructure (Go): pipelines, K8s workloads, audit | Where changes come from |
+| 7 | [zebra-rag](https://github.com/ZebraOps/zebra-rag) | Knowledge base (FastAPI + pgvector): ingestion, chunking, hybrid retrieval | The Q&A and SOP foundation |
+| 8 | [zebra-gateway](https://github.com/ZebraOps/zebra-gateway) | Gateway (Go): dynamic routes, JWT validation, access logs | The door all traffic goes through |
+| 9 | [zebra-admin](https://github.com/ZebraOps/zebra-admin) | Operations console (React + antd), black-and-white design system, RBAC-driven menus | The UI |
+| 10 | [zebraweb](https://github.com/ZebraOps/zebraweb) | Public website and system docs (React + Vite) | The public face |
 
 The primary remote is a private GitLab group (`zebra-ops`); GitHub is a **mirror** — an extra remote only, origin is not changed, history is not rewritten:
 
