@@ -1,0 +1,1 @@
+import{h as c}from"./index-C3fS4ljs.js";const o=t=>c.get("/rbac/functions",t),a=t=>c.post("/rbac/functions",t),e=(t,n)=>c.put(`/rbac/functions/${t}`,n),u=t=>c.delete(`/rbac/functions/${t}`),i=t=>c.post("/rbac/functions/sync",t),r=()=>c.get("/cicd/api/meta/routes");export{o as a,a as c,u as d,r as f,i as s,e as u};

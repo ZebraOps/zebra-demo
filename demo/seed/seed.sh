@@ -36,6 +36,12 @@ log "CICD 演示数据已写入"
 $PSQL -d zebra_gateway -f /seed/03-gateway-routes.sql || { log "03-gateway-routes.sql 失败"; exit 1; }
 log "网关路由已写入"
 
+# 3.1) 告警中心演示数据：表由 demo-alert 启动时建，这里等它建出来再灌
+#      （seed 的 depends_on 只保证 alert 容器起来了，不保证表已就绪）
+wait_table zebra_alert alerts || exit 1
+$PSQL -d zebra_alert -f /seed/06-alert-demo.sql || { log "06-alert-demo.sql 失败"; exit 1; }
+log "告警演示数据已写入"
+
 # 4) agent 控制面 / 小马 需要的表结构（来自 ZebraAgent/db，只读挂载）
 #    顺序有依赖：assistant_schema 要先于 approval_session / memory 之类。
 for f in assistant_schema.sql assistant_cost.sql settings_schema.sql audit_schema.sql \
@@ -75,5 +81,7 @@ check_count zebra_cicd "select count(*) from environments" 3 "environments" || e
 check_count zebra_cicd "select count(*) from applications" 3 "applications" || exit 1
 check_count zebra_cicd "select count(*) from agent_model where enabled" 1 "agent_model(enabled)" || exit 1
 check_count zebra_gateway "select count(*) from service_routes where enabled" 5 "service_routes" || exit 1
+check_count zebra_alert "select count(*) from alerts where dedupe_key like 'demo:%'" 10 "alerts(demo)" || exit 1
+check_count zebra_alert "select count(*) from alert_incidents where incident_key like 'demo:%'" 2 "incidents(demo)" || exit 1
 
 log "种子任务完成"
