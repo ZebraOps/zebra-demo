@@ -1,0 +1,18 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验 compose 文件（不启动容器）
+        run: |
+          cp demo/.env.demo.example demo/.env.demo
+          docker compose -f demo/docker-compose.demo.yml --env-file demo/.env.demo config -q
+      - name: 检查种子脚本语法
+        run: bash -n demo/seed/seed.sh && bash -n demo/verify.sh
