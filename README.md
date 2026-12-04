@@ -26,6 +26,8 @@
 | [ZebraWeb](https://github.com/ZebraOps/zebraweb) | 官网（静态单页，双语） | 5173 |
 | [**ZebraDemo**](https://github.com/ZebraOps/zebra-demo) | 演示栈编排 + 项目总览 | 8080 |
 
+[![ci](https://github.com/ZebraOps/zebra-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/ZebraOps/zebra-demo/actions/workflows/ci.yml)
+
 ## 🧭 这是什么
 
 ZebraOps 是一个面向 DevOps / SRE 的**一体化运维平台**：把「权限、发布、基础设施、知识库、

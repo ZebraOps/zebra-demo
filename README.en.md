@@ -25,6 +25,8 @@ This repository is the **front door of ZebraOps**: a project overview plus a dem
 | [ZebraWeb](https://github.com/ZebraOps/zebraweb) | Website (static single page, bilingual) | 5173 |
 | [**ZebraDemo**](https://github.com/ZebraOps/zebra-demo) | Demo stack orchestration + project overview | 8080 |
 
+[![ci](https://github.com/ZebraOps/zebra-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/ZebraOps/zebra-demo/actions/workflows/ci.yml)
+
 ## 🧭 What ZebraOps is
 
 ZebraOps is an integrated operations platform for DevOps and SRE teams. It puts permissions, release and deployment, infrastructure, the knowledge base, the AI assistant and audit behind a single entry point, and constrains every AI-initiated action with RBAC, human approval, post-write verification and rollback.
