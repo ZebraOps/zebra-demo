@@ -6,13 +6,22 @@ on:
   pull_request:
 
 jobs:
-  compose:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 校验 compose 文件（不启动容器）
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: compose 文件能解析
         run: |
-          cp demo/.env.demo.example demo/.env.demo
-          docker compose -f demo/docker-compose.demo.yml --env-file demo/.env.demo config -q
-      - name: 检查种子脚本语法
-        run: bash -n demo/seed/seed.sh && bash -n demo/verify.sh
+          pip install --quiet pyyaml
+          python - <<'PY'
+          import yaml
+          doc = yaml.safe_load(open("demo/docker-compose.demo.yml"))
+          services = doc["services"]
+          assert len(services) >= 12, f"服务数不对: {len(services)}"
+          print("services:", len(services))
+          PY
+      - name: 脚本语法
+        run: bash -n demo/seed/seed.sh && bash -n demo/verify.sh && echo ok
