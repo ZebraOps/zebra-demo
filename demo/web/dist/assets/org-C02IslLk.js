@@ -1,1 +1,0 @@
-import{h as a}from"./index-DLF4PM-q.js";const o=t=>a.get("/rbac/organizations/tree",t),s=t=>a.post("/rbac/organizations",t),n=(t,r)=>a.put(`/rbac/organizations/${t}`,r),c=t=>a.delete(`/rbac/organizations/${t}`);export{s as c,c as d,o as f,n as u};
