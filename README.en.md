@@ -10,7 +10,7 @@ This repository is the **front door of ZebraOps**: a project overview plus a dem
 > Business code is **not here**. This repo holds only orchestration (Compose / Dockerfile / seed data / verification script) and docs; images build from the sibling service repositories.
 
 <!-- zebra-platform-map: identical in all 10 repos; change one, change them all -->
-> **One service of the ZebraOps platform.** Website <https://web.zops.org.cn> · Docs <https://web.zops.org.cn/docs.html> · One-command full demo: [ZebraDemo](https://github.com/ZebraOps/zebra-demo)
+> **One service of the ZebraOps platform.** Website <https://zops.org.cn> · Docs <https://zops.org.cn/docs> · One-command full demo: [ZebraDemo](https://github.com/ZebraOps/zebra-demo)
 
 | Service | Responsibility | Port |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Details in [`demo/README.md`](demo/README.md): port table, what the demo data is
 
 ## 🌐 Website
 
-The public website is a separate repository, **ZebraWeb** (`gitlab.com/zebra-ops/zebraweb`): React + Vite, bilingual, black-and-white, with product screenshots from this demo environment. Brand direction and design notes live in ZebraWeb's `docs/`.
+The public website is a separate repository, **ZebraWeb** (`https://github.com/ZebraOps/zebra-web`): React + Vite, bilingual, black-and-white, with product screenshots from this demo environment. Brand direction and design notes live in ZebraWeb's `docs/`.
 
 ## 🗺️ Repository map
 

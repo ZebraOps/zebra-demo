@@ -55,9 +55,9 @@ ON CONFLICT (name) DO NOTHING;
 INSERT INTO repos (id, repo_number, c_name, e_name, repo_url, repo_ssh_url, repo_manager, repo_department,
                    repo_language, repo_desc, repo_deploy_type, repo_build_path, platform,
                    default_branch, created_at, updated_at) VALUES
-  (1, 'DEMO-001', '演示网关服务', 'demo-gateway',  'https://gitlab.com/zebra-ops/zebra-gateway.git', NULL, 'admin', '平台组', 'go',     '演示用：网关', 'k8s', '/', 'k8s', 'main', now(), now()),
-  (2, 'DEMO-002', '演示发布中心', 'demo-cicd',     'https://gitlab.com/zebra-ops/zebra-cicd.git',    NULL, 'admin', '平台组', 'go',     '演示用：发布中心', 'k8s', '/', 'k8s', 'main', now(), now()),
-  (3, 'DEMO-003', '演示知识库',   'demo-rag',      'https://gitlab.com/zebra-ops/zebra-rag.git',     NULL, 'admin', '平台组', 'python', '演示用：知识库', 'k8s', '/', 'k8s', 'main', now(), now())
+  (1, 'DEMO-001', '演示网关服务', 'demo-gateway',  'https://github.com/ZebraOps/zebra-gateway.git', NULL, 'admin', '平台组', 'go',     '演示用：网关', 'k8s', '/', 'k8s', 'main', now(), now()),
+  (2, 'DEMO-002', '演示发布中心', 'demo-cicd',     'https://github.com/ZebraOps/zebra-cicd.git',    NULL, 'admin', '平台组', 'go',     '演示用：发布中心', 'k8s', '/', 'k8s', 'main', now(), now()),
+  (3, 'DEMO-003', '演示知识库',   'demo-rag',      'https://github.com/ZebraOps/zebra-rag.git',     NULL, 'admin', '平台组', 'python', '演示用：知识库', 'k8s', '/', 'k8s', 'main', now(), now())
 ON CONFLICT (c_name) DO NOTHING;
 
 -- ------------------------------------------------------------- 应用

@@ -11,7 +11,7 @@
 > 构建时从同级的服务源码仓库取代码。
 
 <!-- zebra-platform-map: 各仓库同一份，改一处要跟着改其余 9 个 -->
-> **ZebraOps 平台的一个服务。** 官网 <https://web.zops.org.cn> · 系统文档 <https://web.zops.org.cn/docs.html> · 一条命令起全套演示见 [ZebraDemo](https://github.com/ZebraOps/zebra-demo)
+> **ZebraOps 平台的一个服务。** 官网 <https://zops.org.cn> · 系统文档 <https://zops.org.cn/docs> · 一条命令起全套演示见 [ZebraDemo](https://github.com/ZebraOps/zebra-demo)
 
 | 服务 | 职责 | 端口 |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ docker compose -p zebrademo -f demo/docker-compose.demo.yml down -v
 
 ## 🌐 官网
 
-官网独立成仓库 **ZebraWeb**（`gitlab.com/zebra-ops/zebraweb`）：React + Vite、中英双语、黑白灰四色，
+官网独立成仓库 **ZebraWeb**（`https://github.com/ZebraOps/zebra-web`）：React + Vite、中英双语、黑白灰四色，
 产品截图取自本项目演示环境。品牌基调与设计说明在 ZebraWeb 的 `docs/`。
 
 ## 🗺️ 仓库地图
