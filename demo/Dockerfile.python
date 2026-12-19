@@ -21,7 +21,7 @@ WORKDIR /app
 
 COPY --from=src ${REQ_FILE} /tmp/req.txt
 RUN for p in ${SKIP_PKGS}; do sed -i "/^${p}[=<>\[]/Id" /tmp/req.txt; done \
- && pip install --no-cache-dir -r /tmp/req.txt \
+ && pip install --no-cache-dir -r /tmp/req.txt prometheus-client==0.21.1 \
  && if [ -n "${EXTRA_PKGS}" ]; then pip install --no-cache-dir ${EXTRA_PKGS}; fi
 
 COPY --from=src . /app

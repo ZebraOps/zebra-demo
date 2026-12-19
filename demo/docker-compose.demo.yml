@@ -220,6 +220,7 @@ services:
       ZEBRA_APP_JENKINSUSER: demo
       ZEBRA_APP_JENKINSPASS: demo-jenkins-pass-not-for-prod
       ZEBRA_APP_HARBORURL: registry.demo.invalid
+      ZEBRA_APP_RBACURL: http://rbac:5122
       ZEBRA_SETTINGS_URL: http://agent-api:5125/internal/settings/effective
       ZEBRA_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:-demo-internal-token-not-for-prod}
     ports:
