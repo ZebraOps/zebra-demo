@@ -9,7 +9,20 @@
 # 构建期的绝对地址（历史上外网打开页面登录转圈就是这个原因）。
 set -euo pipefail
 
-ADMIN_DIR="${ADMIN_DIR:-F:/code/zebraops/ZebraAdmin}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ -z "${ADMIN_DIR:-}" ]]; then
+  for candidate in "$ROOT/../ZebraAdmin" "$ROOT/../zebra-admin"; do
+    if [[ -d "$candidate" ]]; then
+      ADMIN_DIR="$candidate"
+      break
+    fi
+  done
+fi
+if [[ -z "${ADMIN_DIR:-}" || ! -d "$ADMIN_DIR" ]]; then
+  echo "[build-web] 错误：未找到 ZebraAdmin 目录（已尝试 ADMIN_DIR、$ROOT/../ZebraAdmin、$ROOT/../zebra-admin），请通过 ADMIN_DIR=/path/to/zebra-admin 指定。" >&2
+  exit 1
+fi
+ADMIN_DIR="$(cd "$ADMIN_DIR" && pwd)"
 OUT_DIR="$(cd "$(dirname "$0")" && pwd)/web/dist"
 
 cd "$ADMIN_DIR"

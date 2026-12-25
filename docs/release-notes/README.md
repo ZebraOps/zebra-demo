@@ -6,7 +6,7 @@
 
 1. 发版前把各仓 `CHANGELOG.md` 的 `[Unreleased]` 整理归档为 `[x.y.z]`（见 `../versioning.md`）。
 2. 从 CHANGELOG 提炼出面向用户的版本说明（新增/变更/修复/升级注意/已知问题）。
-3. 在 GitLab/GitHub 对应仓库创建 **Release**（打 `vX.Y.Z` tag），把 Release Notes 作为说明。
+3. 在 GitHub 对应仓库创建 **Release**（打 `vX.Y.Z` tag），把 Release Notes 作为说明。
 4. 多仓联动发布时，可在本目录放一份**平台级汇总**（见下索引）。
 
 ## 模板

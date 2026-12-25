@@ -44,7 +44,7 @@ ZebraOps is an integrated operations platform for DevOps and SRE teams. It puts 
 | Governance | Global logs, hot-reloaded platform settings (`platform_config`, 30 items), audit replay, incident and approval centers | ZebraAgent (agent_api) + ZebraAdmin |
 | Alerting | Alert intake/normalization/dedup/suppression/routing/on-call/aggregation — triggers, never executes remediation | ZebraAlert |
 | Scheduling | Thin scheduler kernel: cron/interval, multi-step orchestration (with parallel groups), approval, risk grading and exponential backoff | ZebraJob |
-| Console | React 19 + antd 5 admin UI (7 top-level menu groups / 61 menu items / 69 frontend routes) | ZebraAdmin |
+| Console | React 19 + antd 5 admin UI (7 top-level menu groups / 46 page menu items (58 menu nodes total) / 52 page routes (76 route definitions total)) | ZebraAdmin |
 | Website | React 18 + Vite 6, 4 standalone HTML entries, bilingual, hosted on Cloudflare Workers static assets | ZebraWeb |
 
 **On "AI"**: the model-backed parts are the knowledge-base LLM (RAG) and the Xiaoma assistant. The tool surface is deterministic code invoked over MCP by an external harness; the platform makes no autonomous judgments. The demo stub proves the wiring, not model quality.
@@ -71,7 +71,7 @@ bash demo/verify.sh          # 13 assertion sections; exits 0 only when all pass
 python scripts/demo_flow.py  # 5-minute storyline: ingest → noise reduction → parallel orchestration (--keep to inspect UI)
 ```
 
-`verify.sh` runs **13 assertion sections** end to end: service `/health` (5121–5128 all 200), login & RBAC permissions, release-center data, Xiaoma SSE chat, frontend (`8080` 200), alert pipeline, field-mapping wizard, noise-to-silence drafts, holiday batch scheduling, parallel orchestration groups with slow-endpoint retries, and scheduler status.
+`demo/verify.sh` runs **13 assertion sections** end to end: service `/health` (5121–5128 all 200), login & RBAC permissions, release-center data, Xiaoma SSE chat, frontend (`8080/login` 200), alert pipeline, field-mapping wizard, noise-to-silence drafts, holiday batch scheduling, parallel orchestration groups with slow-endpoint retries, and scheduler status.
 
 > Two fixed pitfalls: ① the gateway strips its prefix — `/alert/health` is forwarded as `/health`, so ZebraAlert/ZebraJob `rewrite` is the prefix itself (`/alert`, `/job`), otherwise every proxied call is a 404; ② on Windows/MSYS, curl with Chinese JSON returns 400, so the verification script uses ASCII summaries.
 
@@ -118,11 +118,11 @@ python scripts/demo_flow.py  # 5-minute storyline: ingest → noise reduction �
 Prerequisites: the service source repositories on the same machine (the demo builds from them).
 Default layout = the service repos are siblings of this repo (`zebra-gateway` / `zebra-cicd` / `zebra-rbac` / `zebra-rag` / `zebra-admin` / `zebra-agent` / `zebra-alert` / `zebra-job` …).
 
-If your layout differs, point at it:
+If your layout differs, point at it with absolute paths (Compose resolves relative paths in `docker-compose.demo.yml` from `demo/`):
 
 ```bash
-export ZEBRA_SRC_ROOT=..          # directory holding the service repos (default: sibling of this repo)
-export ZEBRA_AGENT_ROOT=../zebra-agent
+export ZEBRA_SRC_ROOT="$(cd .. && pwd)"          # directory holding the service repos (default: sibling of this repo)
+export ZEBRA_AGENT_ROOT="$(cd ../zebra-agent && pwd)"
 ```
 
 Bring the stack up (about 1 minute to all-healthy; first run builds images):
@@ -189,7 +189,7 @@ The script cleans up any temporary jobs and holiday records it creates, so repea
 - The demo stack does **not** connect to a real Jenkins, Harbor or Kubernetes cluster; release actions fail explicitly instead of silently succeeding.
 - The model is a stub: embeddings reflect only literal overlap, not retrieval quality.
 - Demo data (projects / applications / tasks) is fabricated and points at no real repository.
-- Every password, JWT secret and internal token is a demo-only value, in Compose defaults and `.env.demo.example`.
+- Every password, JWT secret and internal token is a demo-only value, in Compose defaults and `demo/.env.demo.example`.
 
 ## 📄 License
 

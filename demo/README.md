@@ -10,7 +10,7 @@ bash demo/up.sh            # 构建 + 起栈 + 灌种子数据（等价于 build
 
 打开 <http://127.0.0.1:8080> ，用 **admin / demo-admin-2026** 登录。
 
-> 所有口令、JWT secret、内部令牌都是**演示专用假值**（`.env.demo.example` 里可覆盖），
+> 所有口令、JWT secret、内部令牌都是**演示专用假值**（`demo/.env.demo.example` 里可覆盖），
 > 仅用于本地演示；文件里出现的每一个值都不对应任何真实环境。
 
 ## 端口与容器（13 个常驻容器 + 1 个一次性种子）
@@ -43,13 +43,13 @@ bash demo/up.sh            # 构建 + 起栈 + 灌种子数据（等价于 build
 
 ## 没有模型 key 怎么跑
 
-`demo-stub` 是一个 OpenAI 兼容桩（`tools/stub_model_server.py` + `demo/stub_serve.py`）：
+`demo-stub` 是一个 OpenAI 兼容桩（`zebra-agent` 仓内的 `zebra-agent/tools/stub_model_server.py` + 本仓 `demo/stub_serve.py`）：
 
 * `/v1/embeddings` → 确定性「字面重合」向量（1536 维），让知识库入库与检索链路真实跑通；
 * `/v1/chat/completions` → `demo/stub_serve.py` 将监听地址从 `127.0.0.1` 改为 `0.0.0.0`，并默认关闭单步硬编码工具调用（`DEMO_STUB_TOOLCALL=0`，设为 `1` 可显式打开），直接返回干净的桩回答，契合小马按页面域按需加挂工具（`load_tools`）的两步机制。
 
-`04-agent-model.sql` 把 `agent_model` 的默认模型设成 `http://stub:5199/v1`，
-RAG 的 `OPENAI_API_BASE` / `LLM_API_ENDPOINT` 也指向它。工具与后端接口鉴权链路在 `verify.sh` 中通过携带真实 JWT 调用网关接口逐项验证。
+`demo/seed/04-agent-model.sql` 把 `agent_model` 的默认模型设成 `http://stub:5199/v1`，
+RAG 的 `OPENAI_API_BASE` / `LLM_API_ENDPOINT` 也指向它。工具与后端接口鉴权链路在 `demo/verify.sh` 中通过携带真实 JWT 调用网关接口逐项验证。
 
 两个必须知道的限制：
 
@@ -58,10 +58,10 @@ RAG 的 `OPENAI_API_BASE` / `LLM_API_ENDPOINT` 也指向它。工具与后端接
 
 ## 数据是什么
 
-* RBAC 的菜单 / 功能点 / 组件 / 角色：从开发基线**只读导出**（`seed/01-rbac-metadata.sql`），
+* RBAC 的菜单 / 功能点 / 组件 / 角色：从开发基线**只读导出**（`demo/seed/01-rbac-metadata.sql`），
   不含任何真实用户与口令，所以页面菜单是完整的。
 * CICD 的环境 / 语言 / 云商 / 镜像仓库 / 项目 / 应用 / 模板 / 三条发布任务：**造的演示数据**
-  （`seed/02-cicd-demo.sql`），指向占位仓库与 registry，跑不了真发布。
+  （`demo/seed/02-cicd-demo.sql`），指向占位仓库与 registry，跑不了真发布。
 * admin 账号由容器启动时用 `ZEBRA_ADMIN_PASSWORD` 现建（bcrypt），口令不出现在 SQL 里。
 
 ## 验收（13 段断言）
@@ -93,8 +93,11 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:5121/cicd/api/applica
 改了前端代码就重新出包再重建 `web` 容器：
 
 ```bash
-bash demo/build-web.sh
-docker compose -p zebrademo -f demo/docker-compose.demo.yml up -d --build web
+# 默认自动探测同级 ../ZebraAdmin 或 ../zebra-admin；也可显式指定 ADMIN_DIR
+ADMIN_DIR=../zebra-admin bash demo/build-web.sh
+# 直接调 docker compose 时，需传入绝对路径 ZEBRA_SRC_ROOT / ZEBRA_AGENT_ROOT（或直接跑 bash demo/up.sh）
+ZEBRA_SRC_ROOT="$(cd .. && pwd)" ZEBRA_AGENT_ROOT="$(cd ../zebra-agent && pwd)" \
+  docker compose -p zebrademo -f demo/docker-compose.demo.yml up -d --build web
 ```
 
 `build-web.sh` 用 `VITE_API_BASE=/` 构建（同源），否则 axios 会把请求打到构建期的绝对地址。
@@ -119,6 +122,6 @@ docker compose -p zebrademo -f demo/docker-compose.demo.yml down -v
 * 上游依赖清单有两处差异在镜像构建参数里处理：
   `nacos-sdk-python` 会拉 `a2a-sdk`（要求 `pydantic>=2.11.3`，与钉死版本冲突）→ 演示栈不装它；
   RBAC 的 `app/core/platform_config.py` 在 import 期用 `httpx` → 用 `EXTRA_PKGS` 补装。
-* 开发库历史手工加列（如 `agent_message.usage`）由 `seed/05-schema-patches.sql` 幂等补齐。
+* 开发库历史手工加列（如 `agent_message.usage`）由 `demo/seed/05-schema-patches.sql` 幂等补齐。
 * 知识库初始是空的（0 篇文档）：桩 embedding 只反映字面重合，塞评测语料会给出误导性的相似度，
   所以没有预置文档；要验证检索链路可在页面直接上传文档。
