@@ -1,14 +1,16 @@
 # ZebraOps 演示栈（一条命令起全套）
 
 一套**与本机开发栈完全隔离**的 ZebraOps 演示环境：网关 + RBAC + 发布中心 + 知识库 +
-AI 控制面 + 小马助手 + 告警中心 + 调度内核 + 桩模型 + 慢端点演练靶 + 前端 + PG 16 + Redis 7，
+AI 控制面 + 小马助手 + 告警中心 + 调度内核 + 桩模型 + 慢端点基准靶 + 前端 + PG 16 + Redis 7，
 共 **13 个常驻容器 + 1 个一次性 `demo-seed` 种子容器**，宿主端口统一 `5xxx`（前端 `8080`），不需要任何模型 API key。
 
 ```bash
-bash demo/up.sh            # 构建 + 起栈 + 灌种子数据（等价于 build 全部镜像 + up -d）
+bash demo/up.sh            # 构建 + 起栈 + 灌种子数据（自动探测同级 PascalCase / kebab-case 源码目录）
 ```
 
 打开 <http://127.0.0.1:8080> ，用 **admin / demo-admin-2026** 登录。
+
+> `demo/up.sh` 会自动兼容同级目录的本地 PascalCase 命名（如 `ZebraGateway`、`ZebraAgent`）与 GitHub 克隆的 kebab-case 命名（如 `zebra-gateway`、`zebra-agent`），通过 `docker build --build-context` 传入源码路径，规避 Compose 相对路径与 Windows 临时文件问题；镜像已就绪时也可执行 `bash demo/up.sh --no-build` 直接起栈。
 
 > 所有口令、JWT secret、内部令牌都是**演示专用假值**（`demo/.env.demo.example` 里可覆盖），
 > 仅用于本地演示；文件里出现的每一个值都不对应任何真实环境。
@@ -22,17 +24,25 @@ bash demo/up.sh            # 构建 + 起栈 + 灌种子数据（等价于 build
 | ZebraRBAC | 5122 | `demo-rbac` | 首次启动自建表 + 灌演示权限 + 建 admin |
 | ZebraCICD | 5123 | `demo-cicd` | 发布中心（asynq 队列跑在 `demo-redis` 上） |
 | ZebraRAG | 5124 | `demo-rag` | 知识库（embedding / LLM 均指向桩模型） |
-| agent_api（AI 控制面） | 5125 | `demo-agent-api` | 事件 / 审批 / 审计 / 平台设置 |
+| agent_api（AI 控制面） | 5125 | `demo-agent-api` | 事件 / 三合一审批 / 审计 / 架构拓扑 / 平台设置（35 项） |
 | 小马助手 | 5126 | `demo-xiaoma` | SSE 对话 runtime + MCP 工具调用 |
-| ZebraAlert | 5127 | `demo-alert` | 告警接入 / 归一化 / 降噪 / 值班 / 预案点火 |
-| ZebraJob | 5128 | `demo-job` | 定时与多步编排：条件、验证、并发组、人工审批 |
+| ZebraAlert | 5127 | `demo-alert` | 告警接入 / 归一化 / 降噪 / 值班 / 拓扑影响关联 / 预案点火 |
+| ZebraJob | 5128 | `demo-job` | 定时与多步编排：条件、验证、并发组、人工审批（启动种入标准任务） |
 | 桩模型 | 5199 | `demo-stub` | OpenAI 兼容桩，无需外部 API key |
-| 慢端点演练靶 | —（容器内 5133） | `demo-slow` | 仅在容器内网暴露，供编排步骤超时重试与指数退避实验 |
+| 慢端点基准靶 | —（容器内 5133） | `demo-slow` | `demo/slow_endpoint.py`：每次请求固定 `sleep 1.0s`（`SLOW_DELAY=1.0`）后返回 `HTTP 200 {"ok":true}`，供 `verify.sh` / `demo_flow.py` 定量测量编排并发组相比串行执行的真实加速比 |
 | PostgreSQL 16（pgvector） | 55432 | `demo-postgres` | 6 个业务库（`zebra_rbac` / `zebra_gateway` / `zebra_cicd` / `zebra_rag` / `zebra_alert` / `zebra_job`，AI 控制面表在 `zebra_cicd` 内）+ 默认 `postgres` 库（实例共 7 库） |
 | Redis 7 | 56379 | `demo-redis` | CICD 异步任务队列与缓存 |
 
 一次性任务：`demo-seed` 容器在各服务建完表后灌入演示数据并正常退出（`Exited (0)`），
 这是**设计如此**，不是崩溃。
+
+### 容器内网跨服务联动（`demo-alert:5127`）
+
+除网关统一转发外，`demo-alert` 在容器网络内注入了三条跨服务联动地址：
+
+* `ZEBRA_ALERT_JOB_URL=http://job:5128`：命中处置预案时向 `demo-job` 点火触发编排（`demo-job` 侧通过 `ZEBRA_JOB_ALERT_URL=http://alert:5127` 回写执行结果）；
+* `ZEBRA_ALERT_TOPOLOGY_URL=http://agent-api:5125/api/topology`：拉取服务依赖拓扑，用于告警详情的影响范围关联与拓扑跳转；
+* `ZEBRA_ALERT_RBAC_URL=http://gateway:5121`（配合演示服务账号 `ZEBRA_ALERT_SVC_USER` / `ZEBRA_ALERT_SVC_PASSWORD`）：经网关认证读取用户与值班人员信息。
 
 ## 隔离性
 
@@ -58,19 +68,35 @@ RAG 的 `OPENAI_API_BASE` / `LLM_API_ENDPOINT` 也指向它。工具与后端接
 
 ## 数据是什么
 
-* RBAC 的菜单 / 功能点 / 组件 / 角色：从开发基线**只读导出**（`demo/seed/01-rbac-metadata.sql`），
-  不含任何真实用户与口令，所以页面菜单是完整的。
-* CICD 的环境 / 语言 / 云商 / 镜像仓库 / 项目 / 应用 / 模板 / 三条发布任务：**造的演示数据**
-  （`demo/seed/02-cicd-demo.sql`），指向占位仓库与 registry，跑不了真发布。
-* admin 账号由容器启动时用 `ZEBRA_ADMIN_PASSWORD` 现建（bcrypt），口令不出现在 SQL 里。
+* **RBAC 权限与菜单树**（`demo/seed/01-rbac-metadata.sql`）：从开发基线只读导出的菜单 / 功能点 / 组件 / 角色，不含任何真实用户与口令；`admin` 账号由 `demo-rbac` 启动时用 `ZEBRA_ADMIN_PASSWORD` 现建（bcrypt），口令不出现在 SQL 里。
+* **CICD 演示业务数据**（`demo/seed/02-cicd-demo.sql`）：造的环境 / 语言 / 云商 / 镜像仓库 / 项目 / 应用 / 模板 / 三条发布任务，指向占位仓库与 registry，跑不了真发布。
+* **网关动态路由与白名单**（`demo/seed/03-gateway-routes.sql`）：写入 `zebra_gateway` 库的 7 条上游转发规则（`/rbac`、`/cicd`、`/rag`、`/agent/api`、`/assistant`、`/alert`、`/job`）与免 JWT 白名单。
+* **告警与事件演示数据**（`demo/seed/06-alert-demo.sql` + `ZEBRA_ALERT_SEED_DEMO=1`）：等 `demo-alert` 建表后灌入 `zebra_alert` 的演示告警、聚合事件、值班与通知规则基线。
+* **AI 控制面与小马表结构及桩模型**（只读挂载 `ZebraAgent/db/*.sql` + `demo/seed/04-agent-model.sql` + `demo/seed/05-schema-patches.sql`）：在 `zebra_cicd` 库内初始化会话、审计、审批、事件、记忆、技能、MCP 与设置表，将默认模型指向 `http://stub:5199/v1` 并幂等补齐历史增量列。
+* **调度标准任务**（`ZEBRA_JOB_SEED_DEMO=1`）：`demo-job` 启动时自动幂等种入平台标准定时与多步编排演示任务。
 
 ## 验收（13 段断言）
 
 ```bash
-bash demo/verify.sh            # 13 段断言：health / 登录 / 权限 / 发布中心 / 小马 / 前端 /
-                               #           告警链路 / 接入向导 / 噪声静默 / 节假日批量 / 并发组与重试 / 调度状态
+bash demo/verify.sh            # 13 段断言全部跑完统一判退出码，写入的临时任务与节假日自动清理
 python scripts/demo_flow.py    # 故事线演练：接入 → 降噪 → 并发编排（--keep 保留数据）
 ```
+
+`demo/verify.sh` 逐段验证以下 **13 项**：
+
+1. **各服务健康检查**：`5121–5127` 的 `/health`、`5128` 的 `/job/health` 以及容器内网 `slow:5133/hook` 全部返回 `200`；
+2. **网关未认证拦截**：不带 token 请求 `/cicd/api/applications` 期望返回 `401`；
+3. **登录签发 token**：`POST /rbac/login/access-token` 拿到有效 JWT；
+4. **RBAC 权限聚合**：`/rbac/authorization` 返回 `permissions.all = True`；
+5. **发布中心业务接口**：带 JWT 请求 `/cicd/api/applications` 返回 `200`；
+6. **小马助手对话**：调用 `/assistant/chat` SSE 流收到 `event: answer`；
+7. **前端控制台**：`http://127.0.0.1:8080/login` 返回 `200`；
+8. **告警主链路**：通用接入 → 归一化落库 → 按 ID 查回级别 `P1`；
+9. **接入映射向导**：Alertmanager 样例自动推断字段与级别映射 + 试跑预览生成 2 条（全程不落库）；
+10. **噪声转静默草案**：按 `labels` 试算静默草案命中条数（`matched >= 1`）；
+11. **值班节假日批量导入**：批量写入 3 天节假日校验条数后自动 `DELETE` 回收；
+12. **编排并发组加速比实测**：对 `http://slow:5133/hook`（单次 `1.0s`）分别跑 3 步串行（`>= 2500ms`）与 3 步同并发组（`<= 1800ms`）对比 `duration_ms` 并核验执行记录 `group=fanout` 标记，同时校验非连续同名并发组返回 `400`，最后删除临时任务；
+13. **调度器与审批队列**：查询 `/job/api/jobs` 任务列表与 `/job/api/approvals?status=pending` 待审批队列。
 
 > 做过什么、失败时什么样、为什么这么修，全在 [MAKING-OF.md](MAKING-OF.md)；
 > 验收输出原文与页面截图在 `evidence/`。
