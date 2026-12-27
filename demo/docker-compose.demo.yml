@@ -303,6 +303,10 @@ services:
       ZEBRA_ALERT_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_alert
       ZEBRA_ALERT_CICD_DSN: postgresql://demo:${DEMO_PG_PASSWORD:-demo-pg-pass-local-only}@postgres:5432/zebra_cicd
       ZEBRA_ALERT_JOB_URL: http://job:5128
+      ZEBRA_ALERT_TOPOLOGY_URL: http://agent-api:5125/api/topology
+      ZEBRA_ALERT_RBAC_URL: http://gateway:5121
+      ZEBRA_ALERT_SVC_USER: admin
+      ZEBRA_ALERT_SVC_PASSWORD: ${DEMO_ADMIN_PASSWORD:-demo-admin-2026}
       ZEBRA_ALERT_AUTOINIT: "1"
       # 演示栈里让它自己跑探测 tick 与升级扫描（生产接 ZebraJob 时置 0）
       ZEBRA_ALERT_INTERNAL_SCHED: "1"
